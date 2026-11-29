@@ -67,6 +67,8 @@ run in separate PHP processes. Kirby stores these component registries staticall
 so process isolation prevents fixture definitions from leaking across data-provider
 cases without changing the production plugin lifecycle.
 
+`RouteActionsTest` refuses static closures as route actions, because Kirby binds every route action to an object.
+
 ### Kirby compatibility matrix
 
 CI runs the focused compatibility contract against these Kirby constraints. Run one locally with `sh tools/kirby-compat.sh 6.0.0`, or both with `composer test:kirby`. Each installs its Kirby version in an isolated copy under `build/compatibility/` and leaves `vendor/` untouched:
