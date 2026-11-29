@@ -23,6 +23,7 @@ playground/ export-ignore
 .vscode/ export-ignore
 commitlint.config.cjs export-ignore
 eslint.config.cjs export-ignore
+phpunit.compat.xml.dist export-ignore
 phpunit.xml.dist export-ignore
 playwright.config.ts export-ignore
 postcss.config.cjs export-ignore

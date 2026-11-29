@@ -8,6 +8,7 @@ $finder = PhpCsFixer\Finder::create()
         '.github',
         '.husky',
         '.phpunit.cache',
+        'build',
         'kirby',
         'node_modules',
         'vendor',
