@@ -15,7 +15,7 @@ $manifest = [
     'description' => 'Temporary Kirby compatibility test project',
     'type' => 'project',
     'require' => [
-        'php' => '^8.2',
+        'php' => '^8.3',
         'getkirby/cms' => $version,
     ],
     'require-dev' => [
@@ -36,14 +36,5 @@ $manifest = [
         'sort-packages' => true,
     ],
 ];
-
-// Exercise the historical minimum without weakening normal dependency policy.
-// Keep its known YAML advisory visible to audits; this fixture runs no web server.
-if ($version === '5.6.0') {
-    $manifest['config']['audit']['ignore']['PKSA-nktx-f1n1-b4yd'] = [
-        'apply' => 'block',
-        'reason' => 'Isolated Kirby 5.6.0 compatibility fixture only; current locks use patched YAML.',
-    ];
-}
 
 echo json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
