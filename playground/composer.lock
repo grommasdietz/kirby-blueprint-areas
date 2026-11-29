@@ -540,11 +540,11 @@
         },
         {
             "name": "grommasdietz/kirby-blueprint-areas",
-            "version": "4.0.1",
+            "version": "4.0.2",
             "dist": {
                 "type": "path",
                 "url": "..",
-                "reference": "40f65b70bdae2860485d789f2ba6bdebca0d778b"
+                "reference": "4747447c5553aba7a7401f7b2df04db4f427db60"
             },
             "require": {
                 "getkirby/composer-installer": "^1.2",
@@ -666,7 +666,7 @@
                 "kirby",
                 "kirby-cms",
                 "kirby-plugin",
-                "kirby5",
+                "kirby6",
                 "panel",
                 "settings"
             ],

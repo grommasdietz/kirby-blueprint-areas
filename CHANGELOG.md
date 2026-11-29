@@ -1,3 +1,10 @@
+## [4.0.2](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.0.1...v4.0.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **release:** keep the compatibility suite config out of the archive ([de7e9bc](https://github.com/grommasdietz/kirby-blueprint-areas/commit/de7e9bca2d25448c0059fafcdeef7077d0cf82c0))
+
 ## [4.0.1](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.0.0...v4.0.1) (2026-11-26)
 
 
