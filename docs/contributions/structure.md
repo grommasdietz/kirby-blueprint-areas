@@ -9,7 +9,7 @@ This page separates runtime files from development tooling.
 These files are required at runtime and must stay in release archives:
 
 - `index.php` — Plugin entry point
-- `index.js` / `index.css` — Compiled Panel assets (keep committed)
+- `index.js` — Compiled Panel assets (keep committed)
 - `lib` — PHP source (`GrommasDietz\\Areas\\`)
 
 ---

@@ -148,7 +148,6 @@ const requiredEntries = [
   "composer.json",
   "index.php",
   "index.js",
-  "index.css",
   "README.md",
   "CHANGELOG.md",
   "LICENSE.md",
