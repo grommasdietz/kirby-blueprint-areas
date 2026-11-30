@@ -15,7 +15,7 @@ pnpm build
 ```
 
 > [!NOTE]
-> `pnpm build` runs kirbyup and writes `index.js` and `index.css` at the repo root. Keep both committed.
+> `pnpm build` runs kirbyup and writes `index.js` at the repo root. Keep it committed. The Panel code has no styles, so kirbyup writes no `index.css`.
 
 Run the dev server while iterating:
 

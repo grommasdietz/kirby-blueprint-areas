@@ -14,10 +14,6 @@ if (!fs.existsSync("index.js") || fs.statSync("index.js").size === 0) {
   errors.push("index.js is missing or empty");
 }
 
-if (!fs.existsSync("index.css")) {
-  errors.push("index.css is missing");
-}
-
 if (fs.existsSync("index.js")) {
   const bundle = fs.readFileSync("index.js", "utf8");
 

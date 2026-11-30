@@ -6,7 +6,7 @@ Repository guide for the Kirby Blueprint Areas plugin (`grommasdietz/blueprint-a
 
 - **Keep it ready-to-install.** Composer and GitHub tag-archive installs must work without running `composer` or `npm`.
 - Plugin entry: `index.php` registers `App::plugin('grommasdietz/blueprint-areas', ...)`. PHP code lives under `lib` (namespace `GrommasDietz\\Areas\\`).
-- Panel source lives under `src` (including `src/components/**`) and builds with `kirbyup` into `index.js`/`index.css`.
+- Panel source lives under `src` (including `src/components/**`) and builds with `kirbyup` into `index.js`. The Panel code has no styles, so the build writes no `index.css`.
 - `playground` is the self-contained Kirby site for integration and browser tests.
 - Focused commands: `pnpm lint`, `pnpm run test:browser`, `composer test` and `composer psalm`.
 - Release process: [docs/maintenance/workflow.md](docs/maintenance/workflow.md). Contributor workflow: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy: [SECURITY.md](SECURITY.md).
