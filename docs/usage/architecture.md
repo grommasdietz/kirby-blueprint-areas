@@ -51,6 +51,8 @@ All plugin API routes require Kirby authentication. Each view and read endpoint 
 
 Writes and mutating field/section proxy routes additionally require the model's `update` permission. Areas without update permission render without save controls and with disabled field inputs. Proxy routes are matched before dispatch. Unsupported paths and methods are rejected rather than forwarded blindly.
 
+With Kirby Sudo installed, an area that `sudo` at the top of its blueprint [protects](./index.md#sudo-mode) checks `Sudo::ensure()` with the Panel area ID in every route, including its field and section proxies, and answers `423` until the user unlocks. An area with protected fields is declared in Kirby Sudo's `values` mode. Its view leaves the values of locked fields out, and its save, draft and field routes refuse locked fields. The list of areas and the change counts carry no values and stay open.
+
 ## Request data
 
 Mutation endpoints accept `{ "values": { ... } }`. Values are constrained to field names declared by the resolved area blueprint before they reach Kirby's form and model update APIs. Legacy direct field maps remain available by default for compatibility and can be disabled with `api.legacyPayload`.
