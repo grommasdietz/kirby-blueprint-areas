@@ -21,6 +21,8 @@ $methodNotAllowed = function (): never {
 };
 
 $saveArea = function (string $name): array {
+    BlueprintAreas::ensureSudo($name);
+
     /**
      * Kirby binds API route actions to the API instance.
      *
@@ -34,6 +36,8 @@ $saveArea = function (string $name): array {
 };
 
 $draftArea = function (string $name): array {
+    BlueprintAreas::ensureSudo($name);
+
     /**
      * Kirby binds API route actions to the API instance.
      *
@@ -84,6 +88,8 @@ $registerAreas = function (): array {
             return [
                 'label' => BlueprintAreas::title($slug),
                 'icon'  => $icon,
+                // `sudo` in the blueprint, at the top or on fields, protects the area with Kirby Sudo.
+                'sudo'  => BlueprintAreas::sudoDeclaration($slug),
                 'menu'  => function () use ($menuEnabled, $slug): bool {
                     if ($menuEnabled !== true) {
                         return false;
@@ -140,7 +146,11 @@ App::plugin('grommasdietz/blueprint-areas', [
             [
                 'pattern' => 'grommasdietz/blueprint-areas/blueprints/(:any)',
                 'auth'    => true,
-                'action'  => fn (string $name) => BlueprintAreas::view($name),
+                'action'  => function (string $name): array {
+                    BlueprintAreas::ensureSudo($name);
+
+                    return BlueprintAreas::view($name);
+                },
             ],
             [
                 'pattern' => 'grommasdietz/blueprint-areas/blueprints/(:any)',
@@ -164,7 +174,11 @@ App::plugin('grommasdietz/blueprint-areas', [
                 'pattern' => 'grommasdietz/blueprint-areas/blueprints/(:any)/discard',
                 'method'  => 'POST',
                 'auth'    => true,
-                'action'  => fn (string $name) => BlueprintAreas::discard($name),
+                'action'  => function (string $name): array {
+                    BlueprintAreas::ensureSudo($name);
+
+                    return BlueprintAreas::discard($name);
+                },
             ],
             [
                 'pattern' => 'grommasdietz/blueprint-areas/changes',
@@ -213,13 +227,19 @@ App::plugin('grommasdietz/blueprint-areas', [
                 'pattern' => 'grommasdietz/blueprint-areas/blueprints/(:any)/sections/(:any)',
                 'method'  => 'GET',
                 'auth'    => true,
-                'action'  => fn (string $name, string $section) => BlueprintAreas::section($name, $section),
+                'action'  => function (string $name, string $section): array {
+                    BlueprintAreas::ensureSudo($name);
+
+                    return BlueprintAreas::section($name, $section);
+                },
             ],
             [
                 'pattern' => 'grommasdietz/blueprint-areas/blueprints/(:any)/sections/(:any)/(:all?)',
                 'method'  => 'ALL',
                 'auth'    => true,
                 'action'  => function (string $name, string $section, string|null $path = null): mixed {
+                    BlueprintAreas::ensureSudo($name);
+
                     /**
                      * Kirby binds API route actions to the API instance.
                      *
@@ -233,6 +253,8 @@ App::plugin('grommasdietz/blueprint-areas', [
                 'method'  => 'ALL',
                 'auth'    => true,
                 'action'  => function (string $name, string $field, string|null $path = null): mixed {
+                    BlueprintAreas::ensureSudo($name);
+
                     /**
                      * Kirby binds API route actions to the API instance.
                      *

@@ -33,7 +33,8 @@ trait ViewTrait
         $latestStored = static::valuesFromContent(static::latestContent($model), $fieldNames);
 
         $form = static::formForBlueprint($layout, $latestStored, $model);
-        $fieldProps = $form->toProps();
+        $locked = static::lockedSudoFields($name, $blueprint);
+        $fieldProps = static::sudoPlaceholders($locked, $form->toProps());
         $baselineValues = $form->toFormValues();
         $fieldSync = static::syncMapFromFields($fields);
         foreach ($layout['tabs'] as &$tab) {
@@ -65,6 +66,17 @@ trait ViewTrait
             }
         }
 
+        // Locked fields send no value, neither saved nor unsaved.
+        foreach (array_keys($locked) as $field) {
+            unset($baselineValues[$field], $currentValues[$field]);
+        }
+
+        $fieldSync = array_filter(
+            $fieldSync,
+            static fn (mixed $source, string $field): bool => isset($locked[$field]) === false && (is_string($source) === false || isset($locked[$source]) === false),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
         $modelPath = static::modelApiPath($model);
 
         return [
@@ -95,6 +107,7 @@ trait ViewTrait
         $model = $context['model'];
         $layout = $context['layout'];
         $values = static::filterValuesForLayout($layout, $values);
+        static::ensureSudoFields($name, $context['blueprint'], array_keys($values));
 
         if ($values === []) {
             return static::view($name);
@@ -136,6 +149,7 @@ trait ViewTrait
         $model = $context['model'];
         $layout = $context['layout'];
         $values = static::filterValuesForLayout($layout, $values);
+        static::ensureSudoFields($name, $context['blueprint'], array_keys($values));
         $fields = static::collectFields($layout);
         $fieldNames = array_keys($fields);
         $latestStored = static::valuesFromContent(static::latestContent($model), $fieldNames);
@@ -195,6 +209,7 @@ trait ViewTrait
         KirbyApi $api
     ): mixed {
         $context = static::resolveAreaContext($name, self::AREA_OPERATION_READ);
+        static::ensureSudoFields($name, $context['blueprint'], [$fieldName]);
         $form = static::formForAreaContext($context, true);
 
         try {
@@ -235,6 +250,7 @@ trait ViewTrait
     public static function section(string $name, string $sectionName): array
     {
         $context = static::resolveAreaContext($name, self::AREA_OPERATION_READ);
+        static::ensureSudoFields($name, $context['blueprint'], [$sectionName]);
         try {
             $field = static::formForAreaContext($context)->field(Str::lower($sectionName));
         } catch (NotFoundException $exception) {

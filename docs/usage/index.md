@@ -135,6 +135,50 @@ permissions:
 > [!IMPORTANT]
 > Area access never overrides the resolved model permissions. Site-backed areas require `site.access`. Page-backed areas require both `pages.access` and `pages.read`. Saving, publishing, discarding and mutating field/section API routes additionally require the model's `update` permission. A role can therefore be read-only by allowing access/read while denying update. The Panel then hides save controls and disables field inputs.
 
+## Sudo mode
+
+With [Kirby Sudo](https://github.com/grommasdietz/kirby-sudo) installed, an area or single fields of it can stay locked until the signed-in user confirms it is them with a passkey, an authenticator code or their password. Without Kirby Sudo, Kirby ignores the `sudo` key.
+
+| Value | Effect |
+| --- | --- |
+| `true` | Locked until the user unlocks. One unlock opens every place that sudo mode protects, until it times out |
+| `strict` | Asks again on every visit, also in sudo mode, and locks again as soon as the user leaves the area |
+
+### The whole area
+
+Set `sudo` at the top of the area blueprint:
+
+```yml
+# site/blueprints/areas/settings.yml
+title: Settings
+sudo: true
+```
+
+While the area is locked, Kirby Sudo shows a locked view in its place, and the area's API routes answer `423`.
+
+### Single fields
+
+Set `sudo` on a field, like in a page or site blueprint:
+
+```yml
+# site/blueprints/areas/settings.yml
+title: Settings
+
+fields:
+  company:
+    type: text
+  apiKey:
+    type: text
+    sudo: true
+```
+
+The area stays open, and each locked field shows a locked placeholder without its value. The header offers **Unlock**. Changes to other fields still save, while changes to a locked field and its field routes answer `423`. One strict field makes the whole area strict: the strict fields ask again on every visit, and the other protected fields open with sudo mode. Single fields need Kirby Sudo 1.1 or later.
+
+> [!NOTE]
+> The values stay on the model the area saves to, the site by default. Kirby's REST API returns them with the model's content, as it does for every field that Kirby Sudo protects. A field that also appears in the model's own blueprint needs `sudo` there too, so that the model's views hide it as well.
+
+Kirby Sudo's `areas` option overrides the blueprint, for example to turn sudo mode off for one site. With [`panel.areaPrefix`](./architecture.md#routes-and-area-ids), the option uses the prefixed area ID.
+
 ## API payloads
 
 Save and draft endpoints use an explicit values envelope:

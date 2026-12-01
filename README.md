@@ -43,7 +43,7 @@ tabs:
                 type: text
 ```
 
-Each blueprint creates a Panel area. By default, it saves its fields on the site model. Use a [query](docs/usage/index.md#query) to select another model and [access rules](docs/usage/index.md#access-control) to restrict the area.
+Each blueprint creates a Panel area. By default, it saves its fields on the site model. Use a [query](docs/usage/index.md#query) to select another model, [access rules](docs/usage/index.md#access-control) to restrict the area and [sudo mode](docs/usage/index.md#sudo-mode) to lock it, or single fields of it, until users confirm it is them.
 
 See the [options reference](docs/usage/index.md#options) for menu settings, model access and API configuration.
 
