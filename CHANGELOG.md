@@ -1,3 +1,9 @@
+# [4.1.0](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.0.2...v4.1.0) (2026-12-01)
+
+### Features
+
+* protect areas and fields with sudo in their blueprint ([937e0e9](https://github.com/grommasdietz/kirby-blueprint-areas/commit/937e0e96ab481f24341495dd73cafb4bd56cd5d4))
+
 ## [4.0.2](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.0.1...v4.0.2) (2026-11-29)
 
 
