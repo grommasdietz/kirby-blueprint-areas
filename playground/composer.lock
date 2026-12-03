@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1a1ac4ef95c1b66d638379b565f1e629",
+    "content-hash": "db8e221470ee0fc6042f0033c59570a7",
     "packages": [
         {
             "name": "christian-riesen/base32",
@@ -551,7 +551,7 @@
                 "php": "^8.3"
             },
             "conflict": {
-                "getkirby/cms": "<6.0 || >=7.0"
+                "getkirby/cms": "<6.0.1 || >=7.0"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.93",
@@ -565,7 +565,7 @@
             "type": "kirby-plugin",
             "extra": {
                 "kirby": {
-                    "compatible": "^6.0"
+                    "compatible": "^6.0.1"
                 }
             },
             "autoload": {

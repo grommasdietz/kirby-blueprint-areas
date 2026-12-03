@@ -90,12 +90,13 @@ $registerAreas = function (): array {
                 'icon'  => $icon,
                 // `sudo` in the blueprint, at the top or on fields, protects the area with Kirby Sudo.
                 'sudo'  => BlueprintAreas::sudoDeclaration($slug),
-                'menu'  => function () use ($menuEnabled, $slug): bool {
-                    if ($menuEnabled !== true) {
+                'menu'  => function () use ($menuEnabled, $slug): array|bool {
+                    if ($menuEnabled !== true || BlueprintAreas::canAccess($slug) === false) {
                         return false;
                     }
 
-                    return BlueprintAreas::canAccess($slug);
+                    $badge = kirby()->user() ? BlueprintAreas::menuBadge($slug) : null;
+                    return $badge !== null ? ['badge' => $badge] : true;
                 },
                 'link'  => $areaId,
                 'views' => [

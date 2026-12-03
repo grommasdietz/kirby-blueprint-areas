@@ -9,7 +9,9 @@ test.describe("Panel authentication", () => {
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   });
 
-  test("loads change badges only after authentication", async ({ page }) => {
+  test("loads the menu without requesting a separate change summary", async ({
+    page,
+  }) => {
     const changesRequests: Request[] = [];
     const isChangesRequest = (request: Request) =>
       new URL(request.url()).pathname.endsWith(
@@ -24,17 +26,17 @@ test.describe("Panel authentication", () => {
     await page.waitForLoadState("networkidle");
     expect(changesRequests).toHaveLength(0);
 
-    const badges = page.waitForResponse((response) =>
-      isChangesRequest(response.request()),
-    );
     await loginToPanel(page);
-    expect((await badges).status()).toBe(200);
-    expect(changesRequests.length).toBeGreaterThan(0);
+    await expect(page.getByRole("navigation", { name: "Menu" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(changesRequests).toHaveLength(0);
 
     await page.evaluate(async () => {
-      const panel = (window as unknown as {
-        panel: { api: { post: (path: string) => Promise<unknown> } };
-      }).panel;
+      const panel = (
+        window as unknown as {
+          panel: { api: { post: (path: string) => Promise<unknown> } };
+        }
+      ).panel;
       await panel.api.post("auth/logout");
     });
     changesRequests.length = 0;

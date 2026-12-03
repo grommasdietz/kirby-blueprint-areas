@@ -36,7 +36,7 @@
     "getkirby/composer-installer": "^1.2"
   },
   "conflict": {
-    "getkirby/cms": "<6.0 || >=7.0"
+    "getkirby/cms": "<6.0.1 || >=7.0"
   },
   "suggest": {
     "grommasdietz/kirby-sudo": "Locks areas or fields with `sudo` in their blueprint until users confirm it is them."
@@ -45,7 +45,7 @@
     "phpunit/phpunit": "^12.5",
     "vimeo/psalm": "^7.5.0",
     "friendsofphp/php-cs-fixer": "^3.93",
-    "getkirby/cms": "^6.0"
+    "getkirby/cms": "^6.0.1"
   },
   "config": {
     "optimize-autoloader": true,
@@ -91,8 +91,8 @@
     "update:dev": "@composer update phpunit/phpunit vimeo/psalm friendsofphp/php-cs-fixer getkirby/cms --with-all-dependencies",
     "playground:update": "@composer --working-dir=playground update --with-all-dependencies",
     "test:kirby": [
-      "sh tools/kirby-compat.sh 6.0.0",
-      "sh tools/kirby-compat.sh ^6.0"
+      "sh tools/kirby-compat.sh 6.0.1",
+      "sh tools/kirby-compat.sh ^6.0.1"
     ],
     "notices:check": [
       "@notices:generate",
@@ -105,7 +105,7 @@
   },
   "extra": {
     "kirby": {
-      "compatible": "^6.0"
+      "compatible": "^6.0.1"
     }
   }
 }

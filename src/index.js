@@ -4,7 +4,7 @@ import readOnlyModelList from "./components/fields/readOnlyModelList.js";
  */
 
 import AreasView from "./components/AreasView.vue";
-import { refreshBadges, setupMenuBadges } from "./utils/badges.js";
+import { refreshBadges } from "./utils/badges.js";
 
 const PLUGIN_NAME = "grommasdietz/blueprint-areas";
 const AREAS_API_PREFIX = `${PLUGIN_NAME}/blueprints/`;
@@ -78,16 +78,10 @@ function areasApiEndpoint(api, method) {
         };
       }
 
-      setupMenuBadges(panel);
-
       const onContentChange = () => refreshBadges(panel);
       panel.events.on("content.save", onContentChange);
       panel.events.on("content.publish", onContentChange);
       panel.events.on("content.discard", onContentChange);
-
-      // The Panel also starts on the login page. Refresh when its reactive
-      // user state becomes authenticated, including after an in-place login.
-      app.$watch(() => panel.user?.id, onContentChange, { immediate: true });
     },
   });
 })();

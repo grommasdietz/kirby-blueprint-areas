@@ -13,55 +13,9 @@ trait ChangesTrait
         foreach (static::list() as $item) {
             $name = $item['id'];
             try {
-                $context = static::resolveAreaContext($name, self::AREA_OPERATION_READ);
+                $count = static::countChanges($name);
             } catch (\Throwable) {
                 continue;
-            }
-
-            $model = $context['model'];
-            $layout = $context['layout'];
-            $fields = static::collectFields($layout);
-            $fieldNames = array_keys($fields);
-
-            $latestContent = static::latestContent($model);
-            $changesContent = static::changesContent($model) ?? [];
-            $latestStored = static::valuesFromContent($latestContent, $fieldNames);
-            $form = static::formForBlueprint($layout, $latestStored, $model);
-            $baselineValues = $form->toFormValues();
-
-            $currentValues = $baselineValues;
-            if (!empty($changesContent)) {
-                $changesStored = static::valuesFromContent($changesContent, $fieldNames);
-                if (!empty($changesStored)) {
-                    $form->fill(array_replace($latestStored, $changesStored));
-                    $currentValues = $form->toFormValues();
-                }
-            }
-
-            $changed = [];
-            foreach ($fieldNames as $fieldName) {
-                $baseline = $baselineValues[$fieldName] ?? null;
-                $current = $currentValues[$fieldName] ?? null;
-                if ($baseline != $current) {
-                    $changed[$fieldName] = true;
-                }
-            }
-
-            $exclude = [];
-            if ($changed !== []) {
-                $syncMap = static::syncMapFromFields($fields);
-                foreach ($syncMap as $fieldName => $sync) {
-                    if (isset($changed[$sync])) {
-                        $exclude[$fieldName] = true;
-                    }
-                }
-            }
-
-            $count = 0;
-            foreach ($changed as $fieldName => $value) {
-                if (!isset($exclude[$fieldName])) {
-                    $count++;
-                }
             }
 
             $areas[] = [
@@ -74,6 +28,72 @@ trait ChangesTrait
             'areas' => $areas,
             'menuBadgeCount' => static::menuBadgeCount(),
         ];
+    }
+
+    public static function menuBadge(string $name): ?array
+    {
+        try {
+            $count = static::countChanges($name);
+        } catch (\Throwable) {
+            // Optional metadata must not block navigation.
+            return null;
+        }
+
+        if ($count === 0) {
+            return null;
+        }
+        return static::menuBadgeCount()
+            ? ['text' => (string) $count, 'theme' => 'notice']
+            : ['text' => '', 'theme' => 'orange'];
+    }
+
+    private static function countChanges(string $name): int
+    {
+        $context = static::resolveAreaContext($name, self::AREA_OPERATION_READ);
+        $model = $context['model'];
+        $layout = $context['layout'];
+        $fields = static::collectFields($layout);
+        $fieldNames = array_keys($fields);
+
+        $changesStored = static::valuesFromContent(static::changesContent($model) ?? [], $fieldNames);
+        if ($changesStored === []) {
+            return 0;
+        }
+        $latestContent = static::latestContent($model);
+        $latestStored = static::valuesFromContent($latestContent, $fieldNames);
+        $form = static::formForBlueprint($layout, $latestStored, $model);
+        $baselineValues = $form->toFormValues();
+
+        $form->fill(array_replace($latestStored, $changesStored));
+        $currentValues = $form->toFormValues();
+
+        $changed = [];
+        foreach ($fieldNames as $fieldName) {
+            $baseline = $baselineValues[$fieldName] ?? null;
+            $current = $currentValues[$fieldName] ?? null;
+            if ($baseline != $current) {
+                $changed[$fieldName] = true;
+            }
+        }
+
+        $exclude = [];
+        if ($changed !== []) {
+            $syncMap = static::syncMapFromFields($fields);
+            foreach ($syncMap as $fieldName => $sync) {
+                if (isset($changed[$sync])) {
+                    $exclude[$fieldName] = true;
+                }
+            }
+        }
+
+        $count = 0;
+        foreach ($changed as $fieldName => $value) {
+            if (!isset($exclude[$fieldName])) {
+                $count++;
+            }
+        }
+
+        return $count;
     }
 
     public static function changesLock(ModelWithContent $model): array|null

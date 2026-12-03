@@ -58,6 +58,12 @@ test.describe("Blueprint Areas content lifecycle", () => {
     expect((await fieldsResponse).status()).toBe(200);
     await discardPendingChanges(page);
 
+    const badge = page
+      .getByRole("navigation", { name: "Menu", exact: true })
+      .getByRole("link", { name: "Fields", exact: true })
+      .locator(".k-button-badge");
+    await expect(badge).toHaveCount(0);
+
     const input = areaFieldInput(page, "text");
     await expect(input).toBeVisible({ timeout: 15_000 });
     const original = await input.inputValue();
@@ -74,6 +80,7 @@ test.describe("Blueprint Areas content lifecycle", () => {
       areaResponse(response, "save"),
     );
     await input.fill(published);
+    await expect(badge).toHaveAttribute("data-theme", "orange");
     const draft = await expectSuccessfulMutation(draftResponse);
     await expect.poll(() => areaSaveRequests).toBe(1);
 
@@ -82,6 +89,20 @@ test.describe("Blueprint Areas content lifecycle", () => {
     };
     expect(Object.keys(draftPayload)).toEqual(["values"]);
     expect(draftPayload.values?.text).toBe(published);
+
+    // A fresh view outside the plugin gets the saved change from Kirby's menu.
+    const otherView = await page.context().newPage();
+    try {
+      await otherView.goto("/panel/account");
+      await expect(
+        otherView
+          .getByRole("navigation", { name: "Menu", exact: true })
+          .getByRole("link", { name: "Fields", exact: true })
+          .locator(".k-button-badge"),
+      ).toHaveAttribute("data-theme", "orange");
+    } finally {
+      await otherView.close();
+    }
 
     const controls = page.locator(".k-form-controls");
     await expect(controls.getByRole("button", { name: "Save" })).toBeVisible();
@@ -101,6 +122,7 @@ test.describe("Blueprint Areas content lifecycle", () => {
     // view before starting a real navigation. Waiting only for the request would
     // race the component's own view refresh and could abort the mutation.
     await expect(controls).toHaveCount(0, { timeout: 15_000 });
+    await expect(badge).toHaveCount(0);
 
     const reloadedSection = waitForAreaView(page, "fields");
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -131,6 +153,7 @@ test.describe("Blueprint Areas content lifecycle", () => {
       timeout: 15_000,
     });
     await expect(areaFieldInput(page, "text")).toHaveValue(published);
+    await expect(badge).toHaveCount(0);
 
     // Restore the fixture through the authenticated API. Cleanup is not part
     // of the UI behavior under test and must not depend on transient form

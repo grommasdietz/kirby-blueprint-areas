@@ -15,15 +15,11 @@ part of the public API, so check them when updating Kirby.
 - `panel.view.props.versions` and `panel.view.props.lock` are read to compute
   diffs and lock state in `AreasView`.
   - Core reference: `panel/src/components/Views/ModelView.vue`
-- `panel.menu.set` is wrapped to keep menu badges when Kirby rebuilds the menu.
-  - Core reference: `panel/src/panel/menu.js` (implementation detail)
-- `panel.view.set` is wrapped to reapply menu badges after view changes.
-  - Core reference: `panel/src/panel/view.js` (implementation detail)
-- `panel.events` events are used to resync badges and shortcuts:
-  `content.save`, `content.publish`, `content.discard`, `keydown.cmd.s`.
-- The root app watches the reactive `panel.user.id` so badge summaries load
-  after authentication, including an in-place login. Anonymous requests are
-  skipped. Core reference: `panel/src/panel/user.ts`.
+- Kirby 6.0.1 includes badges from area menu callbacks in the initial menu and on navigation.
+  The Panel requests the current view's menu state after content changes and updates
+  `panel.menu.items` locally while the user edits a form.
+  - Core references: `src/Panel/State.php`, `panel/src/panel/menu.js`
+- The Panel uses `content.save`, `content.publish`, `content.discard` and `keydown.cmd.s`.
 
 ## API routing assumptions
 

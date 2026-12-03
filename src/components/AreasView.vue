@@ -55,11 +55,7 @@
 </template>
 
 <script>
-import {
-  refreshBadges,
-  setupViewBadgeSync,
-  updateMenuBadgeLocal,
-} from "../utils/badges.js";
+import { refreshBadges, updateMenuBadgeLocal } from "../utils/badges.js";
 
 function friendlyError(err) {
   return err?.message || err?.error || err?.details || "Something went wrong";
@@ -301,7 +297,12 @@ export default {
     },
   },
   created() {
-    this.setupBadgeRefresh();
+    this.onWindowFocus = () => this.syncMenuBadges();
+    this.onVisibilityChange = () => {
+      if (document.visibilityState === "visible") this.syncMenuBadges();
+    };
+    window.addEventListener("focus", this.onWindowFocus);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.onSaveShortcut = (event) => {
       if (
         !this.canUpdate ||
@@ -315,27 +316,10 @@ export default {
       this.onSubmit();
     };
     this.$panel.events.on("keydown.cmd.s", this.onSaveShortcut);
-    this.onContentSave = ({ api, language }) => {
-      if (
-        api === this.$panel.view.props.api &&
-        language === this.$panel.language.code
-      ) {
-        this.syncMenuBadges();
-      }
-    };
-    this.$panel.events.on("content.save", this.onContentSave);
-    this.$panel.events.on("content.publish", this.onContentSave);
-    this.$panel.events.on("content.discard", this.onContentSave);
-    this.syncMenuBadges();
   },
   beforeUnmount() {
     if (this.onSaveShortcut) {
       this.$panel.events.off("keydown.cmd.s", this.onSaveShortcut);
-    }
-    if (this.onContentSave) {
-      this.$panel.events.off("content.save", this.onContentSave);
-      this.$panel.events.off("content.publish", this.onContentSave);
-      this.$panel.events.off("content.discard", this.onContentSave);
     }
     if (this.onWindowFocus) {
       window.removeEventListener("focus", this.onWindowFocus);
@@ -372,9 +356,6 @@ export default {
     },
     tabName(tab) {
       return tab?.name || tab?.id || "main";
-    },
-    setupBadgeRefresh() {
-      setupViewBadgeSync(this);
     },
     areaDiffCount() {
       const diff = this.badgeDiff || {};

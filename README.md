@@ -6,7 +6,7 @@ Add custom Panel areas via blueprints on Kirby CMS.
 
 ## Requirements
 
-- Kirby 6
+- Kirby 6.0.1 or later in the Kirby 6 series
 - PHP 8.3+
 
 For Kirby 5, use version 3.x.
