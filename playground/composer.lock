@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "db8e221470ee0fc6042f0033c59570a7",
+    "content-hash": "f056741905b3914244d7a313afd07ab0",
     "packages": [
         {
             "name": "christian-riesen/base32",
@@ -537,150 +537,6 @@
             ],
             "time": "2020-12-28T12:54:39+00:00",
             "published-time": "2020-12-28T15:05:43+00:00"
-        },
-        {
-            "name": "grommasdietz/kirby-blueprint-areas",
-            "version": "4.1.0",
-            "dist": {
-                "type": "path",
-                "url": "..",
-                "reference": "2c3046d38fae10c2495af48808da26ba5496116e"
-            },
-            "require": {
-                "getkirby/composer-installer": "^1.2",
-                "php": "^8.3"
-            },
-            "conflict": {
-                "getkirby/cms": "<6.0.1 || >=7.0"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.93",
-                "getkirby/cms": "^6.0",
-                "phpunit/phpunit": "^12.5",
-                "vimeo/psalm": "^7.5.0"
-            },
-            "suggest": {
-                "grommasdietz/kirby-sudo": "Locks areas or fields with `sudo` in their blueprint until users confirm it is them."
-            },
-            "type": "kirby-plugin",
-            "extra": {
-                "kirby": {
-                    "compatible": "^6.0.1"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "GrommasDietz\\Areas\\": "lib/"
-                }
-            },
-            "scripts": {
-                "setup": [
-                    "@php tools/playground-secrets.php",
-                    "composer install -d playground",
-                    "composer install"
-                ],
-                "test": [
-                    "@test:unit",
-                    "@test:integration",
-                    "@test:smoke"
-                ],
-                "test:unit": [
-                    "./vendor/bin/phpunit --testsuite Unit"
-                ],
-                "test:integration": [
-                    "./vendor/bin/phpunit --testsuite Integration"
-                ],
-                "test:integration:debug": [
-                    "./vendor/bin/phpunit --testsuite Integration --stop-on-error --stop-on-failure --stop-on-warning --display-all-issues --testdox"
-                ],
-                "test:smoke": [
-                    "php tests/run.php"
-                ],
-                "test:coverage": [
-                    "./vendor/bin/phpunit --coverage-text"
-                ],
-                "psalm": [
-                    "./vendor/bin/psalm --no-cache --show-info=true"
-                ],
-                "lint": [
-                    "./vendor/bin/php-cs-fixer fix --dry-run --diff"
-                ],
-                "lint:fix": [
-                    "./vendor/bin/php-cs-fixer fix"
-                ],
-                "format": [
-                    "@lint:fix"
-                ],
-                "playground:reset": [
-                    "php tools/reset-playground.php --plugins"
-                ],
-                "playground:seed": [
-                    "php tools/seed-playground.php"
-                ],
-                "release:check": [
-                    "node tools/verify-release-archive.mjs"
-                ],
-                "verify": [
-                    "@verify:composer",
-                    "@lint",
-                    "@psalm",
-                    "@test",
-                    "@notices:check"
-                ],
-                "notices:generate": [
-                    "php tools/generate-third-party-notices.php"
-                ],
-                "post-update-cmd": [
-                    "@notices:generate"
-                ],
-                "update:dev": [
-                    "@composer update phpunit/phpunit vimeo/psalm friendsofphp/php-cs-fixer getkirby/cms --with-all-dependencies"
-                ],
-                "playground:update": [
-                    "@composer --working-dir=playground update --with-all-dependencies"
-                ],
-                "test:kirby": [
-                    "sh tools/kirby-compat.sh 6.0.0",
-                    "sh tools/kirby-compat.sh ^6.0"
-                ],
-                "notices:check": [
-                    "@notices:generate",
-                    "git diff --exit-code -- THIRD_PARTY_NOTICES.md"
-                ],
-                "verify:composer": [
-                    "@composer validate --strict --no-check-version",
-                    "@composer check-platform-reqs"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Grommas Dietz",
-                    "email": "info@grommas-dietz.com",
-                    "homepage": "https://grommas-dietz.com",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Add custom Panel areas via blueprints on Kirby CMS",
-            "keywords": [
-                "blueprints",
-                "kirby",
-                "kirby-cms",
-                "kirby-plugin",
-                "kirby6",
-                "panel",
-                "settings"
-            ],
-            "support": {
-                "issues": "https://github.com/grommasdietz/kirby-blueprint-areas/issues",
-                "source": "https://github.com/grommasdietz/kirby-blueprint-areas",
-                "docs": "https://github.com/grommasdietz/kirby-blueprint-areas/blob/main/README.md"
-            },
-            "transport-options": {
-                "relative": true
-            }
         },
         {
             "name": "laminas/laminas-escaper",
@@ -1538,9 +1394,7 @@
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "grommasdietz/kirby-blueprint-areas": 20
-    },
+    "stability-flags": [],
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

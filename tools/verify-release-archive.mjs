@@ -18,8 +18,16 @@ function verifyReleaseMetadata() {
   const composer = readJson("composer.json");
   const tooling = readJson("package.json");
   const playground = readJson("playground/composer.json");
+  const playgroundLock = readJson("playground/composer.lock");
   const release = fs.existsSync(path.join(root, ".releaserc")) ? readJson(".releaserc") : null;
   const errors = [];
+
+  if (
+    playground.require?.[composer.name] ||
+    playgroundLock.packages?.some((entry) => entry.name === composer.name)
+  ) {
+    errors.push("The playground must load the checkout without installing itself");
+  }
 
   if (!semver.valid(composer.version) || composer.version !== tooling.version) {
     errors.push(

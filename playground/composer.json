@@ -1,15 +1,9 @@
 {
   "prefer-stable": true,
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../"
-    }
-  ],
   "require": {
-    "php": "^8.3",
-    "grommasdietz/kirby-blueprint-areas": "*@dev",
-    "getkirby/cms": "^6.0.1"
+    "getkirby/cms": "^6.0.1",
+    "getkirby/composer-installer": "^1.2",
+    "php": "^8.3"
   },
   "config": {
     "platform": {
@@ -18,6 +12,14 @@
     "allow-plugins": {
       "getkirby/composer-installer": true,
       "php-http/discovery": true
+    }
+  },
+  "conflict": {
+    "getkirby/cms": "<6.0.1 || >=7.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "GrommasDietz\\Areas\\": "../lib/"
     }
   }
 }
