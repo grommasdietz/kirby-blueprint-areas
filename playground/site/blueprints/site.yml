@@ -3,6 +3,6 @@ title: Kirby Playground
 options:
   changeStatus: true
 
-sections:
+fields:
   pages:
-    type: pages
+    type: pagelist
