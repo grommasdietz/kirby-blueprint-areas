@@ -1,3 +1,17 @@
+# [4.2.0](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.1.0...v4.2.0) (2026-12-11)
+
+### Bug Fixes
+
+* **fields:** update field types and format strings ([205349f](https://github.com/grommasdietz/kirby-blueprint-areas/commit/205349fda8625fe485a5ecad41c9b291a99483bd))
+* **playground:** align with latest blueprint conventions ([1ae5f8f](https://github.com/grommasdietz/kirby-blueprint-areas/commit/1ae5f8fa7367954744a05ed969b7e876b403bef8))
+* **playground:** keep the legacy pages section in the fields area ([d9f4ba4](https://github.com/grommasdietz/kirby-blueprint-areas/commit/d9f4ba4e005549c5912c03eeda63a24a2ea9be98))
+
+### Features
+
+* open subpages inside the area with the open option ([5f98ac0](https://github.com/grommasdietz/kirby-blueprint-areas/commit/5f98ac07f23a84d9839b8dcbc1870e7f7d726c42))
+* route field dialogs and drawers through areas ([3acfdd0](https://github.com/grommasdietz/kirby-blueprint-areas/commit/3acfdd07cd7bb7d70e373c2198612991f2ca9c87))
+* take the menu icon from the area's page ([0ab6f1d](https://github.com/grommasdietz/kirby-blueprint-areas/commit/0ab6f1d72eb0416ef6bf4ce62d8165fea36198b4))
+
 # [4.1.0](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.0.2...v4.1.0) (2026-12-01)
 
 ### Features
