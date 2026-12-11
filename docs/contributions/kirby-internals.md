@@ -20,6 +20,11 @@ part of the public API, so check them when updating Kirby.
   `panel.menu.items` locally while the user edits a form.
   - Core references: `src/Panel/State.php`, `panel/src/panel/menu.js`
 - The Panel uses `content.save`, `content.publish`, `content.discard` and `keydown.cmd.s`.
+- `panel.view.load(url, options)`: `panel.view.open()` and `$go()` load every
+  view URL through it. The navigation adapter wraps it to move links to the
+  subpages of an area's page into the area while the current view belongs to
+  that area. It identifies the area by `panel.view.id`.
+  - Core reference: `panel/src/panel/view.js`, `panel/src/panel/feature.js`
 
 ## API routing assumptions
 
@@ -39,6 +44,29 @@ update permission unless the route explicitly declares
 
 - Core reference: `config/api/routes/changes.php`
 - Model resolution: `src/Cms/Find.php`
+
+## Panel routes and controllers
+
+- Field dialogs and drawers use the field's API endpoint as their Panel route.
+  Kirby registers these routes for pages, files, users and the site. Each area
+  registers its own pattern and passes the field to Kirby's
+  `FieldDialogController` and `FieldDrawerController`.
+  - Core reference: `config/areas/site/dialogs.php`, `config/areas/site/drawers.php`,
+    `src/Panel/Controller/FieldController.php`
+- Page and file views inside an area extend `PageViewController` and
+  `PageFileViewController`. They override `breadcrumb()`, `prev()`, `next()` and
+  the tab links in `props()`, and keep `api` and `link` unchanged.
+  - Core reference: `src/Panel/Controller/View/ModelViewController.php`,
+    `src/Blueprint/Tab.php`
+- Kirby checks the area's `access` permission before every area route, so
+  page dialogs, drawers and dropdowns stay behind `access.site`.
+  - Core reference: `src/Panel/Router.php`, `src/Panel/Access.php`
+- Kirby 6 field classes skip unknown props. An area's `open` mode is therefore
+  added only to subclasses of `ModelListField`, `ModelPickerField` and
+  `ButtonsField`, which ignore it unless a plugin declares the prop. Other
+  fields may declare an `open` prop of their own meaning.
+  - Core reference: `src/Form/Field.php`, `src/Form/Field/ModelListField.php`,
+    `src/Form/Field/ModelPickerField.php`, `src/Form/Field/ButtonsField.php`
 
 ## Content/lock behavior
 
@@ -61,6 +89,11 @@ When updating Kirby, verify:
   through `can()` with the current blueprint/role precedence.
 - `src/Content/Lock.php` and `src/Content/Version.php` lock semantics are
   compatible with our `changes`-based drafts.
+- `panel.view.open()` still loads URLs through `panel.view.load()`, and
+  `panel.view.id` is still the ID of the current view's area.
+- `FieldDialogController` and `FieldDrawerController` still accept a field and
+  a path, and `ModelViewController::props()` still carries `tab` and `tabs` with
+  their `link`.
 
 ---
 

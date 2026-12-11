@@ -29,7 +29,7 @@ final class BlueprintAreasTest extends TestCase
         $ids = array_map(static fn (array $i): string => (string)$i['id'], $list);
         sort($ids);
 
-        $this->assertSame(['buttons', 'empty', 'fields', 'home', 'translations'], $ids);
+        $this->assertSame(['buttons', 'empty', 'fields', 'home', 'journal', 'translations'], $ids);
     }
 
     public function testRegistrationListDoesNotWarmTranslationCache(): void

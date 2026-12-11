@@ -1,0 +1,4 @@
+# Takes its title, icon and tabs from the page blueprint
+extends: pages/journal
+query: site.find("journal")
+open: drawer

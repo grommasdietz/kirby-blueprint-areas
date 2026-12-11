@@ -1,0 +1,12 @@
+title: Journal
+icon: book
+
+tabs:
+  entries:
+    label: Entries
+    icon: list
+    fields:
+      entries:
+        label: Entries
+        type: pagelist
+        blueprints: note

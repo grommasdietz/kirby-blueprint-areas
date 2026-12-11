@@ -7,10 +7,15 @@ use Kirby\Exception\Exception as KirbyException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\F;
 use GrommasDietz\Areas\BlueprintAreas;
+use GrommasDietz\Areas\Panel\AreaPageFileViewController;
+use GrommasDietz\Areas\Panel\AreaPageViewController;
 
 // Ensure plugin classes are available when installed as a zip/submodule (no Composer autoload)
 F::loadClasses([
-    'GrommasDietz\\Areas\\BlueprintAreas' => 'lib/BlueprintAreas.php',
+    'GrommasDietz\\Areas\\BlueprintAreas'                   => 'lib/BlueprintAreas.php',
+    'GrommasDietz\\Areas\\Panel\\AreaScopedView'            => 'lib/Panel/AreaScopedView.php',
+    'GrommasDietz\\Areas\\Panel\\AreaPageViewController'     => 'lib/Panel/AreaPageViewController.php',
+    'GrommasDietz\\Areas\\Panel\\AreaPageFileViewController' => 'lib/Panel/AreaPageFileViewController.php',
 ], __DIR__);
 
 $methodNotAllowed = function (): never {
@@ -81,49 +86,89 @@ $registerAreas = function (): array {
     $areas = [];
     foreach ($registered as $item) {
         $slug = $item['id'];
-        $icon = $item['icon'] ?? 'cog';
         $areaId = BlueprintAreas::menuId($slug);
 
-        $areas[$areaId] = function () use ($areaId, $slug, $icon, $menuEnabled): array {
+        $areas[$areaId] = function () use ($areaId, $slug, $menuEnabled): array {
+            $views = [
+                [
+                    'pattern' => $areaId,
+                    'action'  => function () use ($slug): array {
+                        $view = BlueprintAreas::view($slug);
+                        if (empty($view)) {
+                            throw new NotFoundException('Blueprint not found');
+                        }
+
+                        return [
+                            'title' => BlueprintAreas::title($slug),
+                            'component' => 'k-areas-view',
+                            'props' => [
+                                'area' => $view,
+                                'api' => 'grommasdietz/blueprint-areas/blueprints/' . $slug,
+                                'lock' => BlueprintAreas::changesLockForArea($slug),
+                                'versions' => [
+                                    'latest' => $view['baseline'] ?? [],
+                                    'changes' => $view['values'] ?? [],
+                                ],
+                            ],
+                        ];
+                    }
+                ],
+            ];
+
+            // `open: area` and `open: drawer` show the subpages of the area's
+            // page, and the files of that page and its subpages, inside the
+            // area, e.g. /panel/office/pages/office+clients+acme.
+            if (BlueprintAreas::opensPagesInArea($slug)) {
+                $views[] = [
+                    'pattern' => $areaId . '/pages/(:any)',
+                    'action'  => function (string $id) use ($slug): AreaPageViewController {
+                        return BlueprintAreas::pageView($slug, $id);
+                    },
+                ];
+                $views[] = [
+                    'pattern' => $areaId . '/pages/(:any)/files/(:any)',
+                    'action'  => function (string $id, string $filename) use ($slug): AreaPageFileViewController {
+                        return BlueprintAreas::pageFileView($slug, $id, $filename);
+                    },
+                ];
+            }
+
             return [
                 'label' => BlueprintAreas::title($slug),
-                'icon'  => $icon,
+                'icon'  => BlueprintAreas::icon($slug),
                 // `sudo` in the blueprint, at the top or on fields, protects the area with Kirby Sudo.
                 'sudo'  => BlueprintAreas::sudoDeclaration($slug),
+                // Kirby takes the badge from the menu callback in the initial
+                // menu and when the Panel refreshes it after content changes.
                 'menu'  => function () use ($menuEnabled, $slug): array|bool {
                     if ($menuEnabled !== true || BlueprintAreas::canAccess($slug) === false) {
                         return false;
                     }
 
-                    $badge = kirby()->user() ? BlueprintAreas::menuBadge($slug) : null;
+                    $badge = BlueprintAreas::menuBadge($slug);
                     return $badge !== null ? ['badge' => $badge] : true;
                 },
                 'link'  => $areaId,
-                'views' => [
-                    [
-                        'pattern' => $areaId,
-                        'action'  => function () use ($slug, $areaId): array {
-                            $view = BlueprintAreas::view($slug);
-                            if (empty($view)) {
-                                throw new NotFoundException('Blueprint not found');
-                            }
-
-                            return [
-                                'title' => BlueprintAreas::title($slug),
-                                'component' => 'k-areas-view',
-                                'props' => [
-                                    'area' => $view,
-                                    'api' => 'grommasdietz/blueprint-areas/blueprints/' . $slug,
-                                    'lock' => BlueprintAreas::changesLockForArea($slug),
-                                    'versions' => [
-                                        'latest' => $view['baseline'] ?? [],
-                                        'changes' => $view['values'] ?? [],
-                                    ],
-                                ],
-                            ];
-                        }
+                // Field dialogs and drawers use the field's complete API
+                // endpoint as their Panel route, e.g.
+                // /panel/dialogs/grommasdietz/blueprint-areas/blueprints/office/fields/clients/create.
+                'dialogs' => [
+                    'fields' => [
+                        'pattern' => 'grommasdietz/blueprint-areas/blueprints/' . $slug . '/fields/(:any)/(:all?)',
+                        'action'  => function (string $fieldName, string|null $path = null) use ($slug) {
+                            return BlueprintAreas::fieldDialog($slug, $fieldName, $path);
+                        },
                     ],
                 ],
+                'drawers' => [
+                    'fields' => [
+                        'pattern' => 'grommasdietz/blueprint-areas/blueprints/' . $slug . '/fields/(:any)/(:all?)',
+                        'action'  => function (string $fieldName, string|null $path = null) use ($slug) {
+                            return BlueprintAreas::fieldDrawer($slug, $fieldName, $path);
+                        },
+                    ],
+                ],
+                'views' => $views,
             ];
         };
     }

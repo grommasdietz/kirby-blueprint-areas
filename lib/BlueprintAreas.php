@@ -8,6 +8,7 @@ require_once __DIR__ . '/BlueprintAreas/ApiTrait.php';
 require_once __DIR__ . '/BlueprintAreas/BlueprintsTrait.php';
 require_once __DIR__ . '/BlueprintAreas/FormsTrait.php';
 require_once __DIR__ . '/BlueprintAreas/ChangesTrait.php';
+require_once __DIR__ . '/BlueprintAreas/NavigationTrait.php';
 require_once __DIR__ . '/BlueprintAreas/ViewTrait.php';
 
 /**
@@ -22,5 +23,6 @@ final class BlueprintAreas
     use BlueprintAreas\BlueprintsTrait;
     use BlueprintAreas\FormsTrait;
     use BlueprintAreas\ChangesTrait;
+    use BlueprintAreas\NavigationTrait;
     use BlueprintAreas\ViewTrait;
 }

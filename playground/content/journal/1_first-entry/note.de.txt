@@ -1,0 +1,5 @@
+Title: Erster Eintrag
+
+----
+
+Text: Eine Unterseite von Journal. Der Bereich Journal öffnet sie in einer Schublade.

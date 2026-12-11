@@ -4,10 +4,14 @@ namespace GrommasDietz\Areas\BlueprintAreas;
 
 use Kirby\Api\Api as KirbyApi;
 use Kirby\Blueprint\Blueprint;
+use Kirby\Cms\App;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Exception\NotFoundException;
+use Kirby\Form\Field;
+use Kirby\Panel\Controller\Dialog\FieldDialogController;
+use Kirby\Panel\Controller\Drawer\FieldDrawerController;
 use Kirby\Panel\Ui\Button\LanguagesButton;
 use Kirby\Panel\Ui\Button\OpenButton;
 use Kirby\Panel\Ui\Button\PageStatusButton;
@@ -82,7 +86,7 @@ trait ViewTrait
         return [
             'id' => $name,
             'title' => $blueprint->title(),
-            'icon' => static::resolveIcon($name, $bp, $blueprint),
+            'icon' => static::resolveIcon($bp, $blueprint, $model),
             'layout' => $layout,
             'fieldProps' => $fieldProps,
             'fieldSync' => $fieldSync,
@@ -200,6 +204,69 @@ trait ViewTrait
         static::clearChangesForFields($model, $name, $fieldNames);
 
         return static::view($name);
+    }
+
+    /**
+     * Creates Kirby's native field dialog controller for an area field.
+     *
+     * The Panel route passes the full field API endpoint after `/dialogs/`;
+     * only the remaining field route path is passed to Kirby's controller.
+     */
+    public static function fieldDialog(
+        string $name,
+        string $fieldName,
+        ?string $path = null
+    ): FieldDialogController {
+        return new FieldDialogController(
+            field: static::fieldForPanelController($name, $fieldName),
+            path: $path
+        );
+    }
+
+    /**
+     * Creates Kirby's native field drawer controller for an area field.
+     */
+    public static function fieldDrawer(
+        string $name,
+        string $fieldName,
+        ?string $path = null
+    ): FieldDrawerController {
+        return new FieldDrawerController(
+            field: static::fieldForPanelController($name, $fieldName),
+            path: $path
+        );
+    }
+
+    /**
+     * Resolves the area field in the current request context and applies the
+     * same area, model and Sudo checks as the field API proxy.
+     *
+     * Dialog/drawer GET requests need read access. POST requests submit the
+     * dialog/drawer and therefore also require update access.
+     */
+    private static function fieldForPanelController(
+        string $name,
+        string $fieldName
+    ): Field {
+        static::ensureSudo($name);
+
+        $method = strtoupper(App::instance()->request()->method());
+        $operation = $method === 'POST'
+            ? self::AREA_OPERATION_UPDATE
+            : self::AREA_OPERATION_READ;
+
+        $context = static::resolveAreaContext($name, $operation);
+        static::ensureSudoFields($name, $context['blueprint'], [$fieldName]);
+
+        try {
+            return static::formForAreaContext($context, true)
+                ->field(Str::lower($fieldName));
+        } catch (NotFoundException $exception) {
+            throw new NotFoundException(
+                message: 'Field not found',
+                previous: $exception
+            );
+        }
     }
 
     public static function fieldApi(
