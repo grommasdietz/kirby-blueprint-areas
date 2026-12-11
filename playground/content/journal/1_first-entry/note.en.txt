@@ -1,0 +1,9 @@
+Title: First entry
+
+----
+
+Text: A subpage of Journal. The Journal area opens it in a drawer.
+
+----
+
+Uuid: j0urnalentry0001

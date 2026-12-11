@@ -1,6 +1,7 @@
 title: Home
 icon: home
 query: site.find("home")
+open: area
 
 options:
   access:
@@ -10,3 +11,11 @@ options:
 tabs:
   content:
     extends: tabs/home
+  notes:
+    label: Notes
+    icon: text
+    fields:
+      notes:
+        label: Notes
+        type: pagelist
+        blueprints: note

@@ -4,6 +4,7 @@ import readOnlyModelList from "./components/fields/readOnlyModelList.js";
  */
 
 import AreasView from "./components/AreasView.vue";
+import { installAreaNavigation } from "./shared/areaNavigation.js";
 import { refreshBadges } from "./utils/badges.js";
 
 const PLUGIN_NAME = "grommasdietz/blueprint-areas";
@@ -77,6 +78,8 @@ function areasApiEndpoint(api, method) {
           return originalRequest(method, values, env);
         };
       }
+
+      installAreaNavigation(panel);
 
       const onContentChange = () => refreshBadges(panel);
       panel.events.on("content.save", onContentChange);

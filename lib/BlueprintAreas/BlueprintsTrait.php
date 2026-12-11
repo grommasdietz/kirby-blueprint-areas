@@ -125,6 +125,9 @@ trait BlueprintsTrait
                 'title' => $blueprint->title(),
                 'icon'  => static::resolveIcon($bp, $blueprint, $model),
                 'info'  => $bp['info'] ?? null,
+                'link'  => static::menuId($name),
+                'open'  => static::openMode($blueprint),
+                'scope' => static::pageScope($model, $blueprint)?->id(),
             ];
         }
 
@@ -399,7 +402,10 @@ trait BlueprintsTrait
     private static function layoutForBlueprint(Blueprint $blueprint): array
     {
         return [
-            'tabs' => $blueprint->tabs()->toArray(),
+            'tabs' => static::withOpenDefaults(
+                $blueprint->tabs()->toArray(),
+                static::openMode($blueprint)
+            ),
         ];
     }
 

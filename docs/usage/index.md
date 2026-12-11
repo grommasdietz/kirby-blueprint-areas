@@ -95,6 +95,51 @@ The area then reads and writes values on the resolved model instead of the si
 
 The query selects the model whose content the area edits, the way a page view edits its page. It does not list the model's children like the `parent` of a `pagelist` field. Add such a field to the area for that.
 
+## Opening pages
+
+By default, a page that an area links to, for example from a `pagelist` field, opens in its own view in Kirby's site area. Set `open` to keep the subpages of an area's page in the area:
+
+```yml
+# site/blueprints/areas/office.yml
+title: Office
+query: site.find("office")
+open: area
+
+fields:
+  clients:
+    type: pagelist
+    parent: site.find("office/clients")
+```
+
+| Value    | Effect                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `view`   | Pages open in their own view in the site area. The default                                                         |
+| `area`   | Subpages of the area's page open inside the area                                                                   |
+| `drawer` | Fields that offer drawers open their pages in a drawer. Everything else opens inside the area, as with `area`      |
+
+Inside the area, the area's menu entry stays active and the breadcrumb starts with the area, e.g. `Office / Clients / Acme` at `/panel/office/pages/office+clients+acme`. This applies to every subpage of the area's page and to the files of that page and its subpages, as long as the user navigates from within the area. The links keep pointing to the pages' own views, so a new tab or a shared link opens the page view as usual. The area's page itself keeps its own view, as the area may show only some of its fields.
+
+`area` and `drawer` need an area bound to a page. In a site-backed area, every page belongs to the site area, so pages keep opening in their own view. `drawer` still applies to the area's list fields.
+
+> [!NOTE]
+> A page inside the area is Kirby's page view with the page's own blueprint, buttons, dialogs and permissions. Its dialogs, drawers and dropdowns belong to Kirby's site area, so the user's role needs `access.site` for page views inside the area as well.
+
+### Drawers
+
+`open` is also the default `open` prop of the area's fields that link to models: list fields such as `pagelist` and `filelist`, picker fields such as `pagepicker` and `filepicker`, and `buttons`. Kirby's own versions of these fields ignore it. A plugin that opens their models in drawers can read it, so `open: drawer` on the area applies to every such field that sets no `open` itself:
+
+```yml
+fields:
+  clients:
+    type: pagelist
+  archive:
+    type: pagelist
+    # This list keeps opening pages, inside the area
+    open: view
+```
+
+Fields that open drawers or dialogs reach them through the area, at `/panel/drawers/grommasdietz/blueprint-areas/blueprints/{area}/fields/{field}/…` and the matching `/panel/dialogs/…` route. Opening one needs read access to the area, submitting one needs update access.
+
 ## Access control
 
 Restrict a single area via its blueprint:
