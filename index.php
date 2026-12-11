@@ -99,6 +99,25 @@ $registerAreas = function (): array {
                     return $badge !== null ? ['badge' => $badge] : true;
                 },
                 'link'  => $areaId,
+                // Field dialogs and drawers use the field's complete API
+                // endpoint as their Panel route, e.g.
+                // /panel/dialogs/grommasdietz/blueprint-areas/blueprints/office/fields/clients/create.
+                'dialogs' => [
+                    'fields' => [
+                        'pattern' => 'grommasdietz/blueprint-areas/blueprints/' . $slug . '/fields/(:any)/(:all?)',
+                        'action'  => function (string $fieldName, string|null $path = null) use ($slug) {
+                            return BlueprintAreas::fieldDialog($slug, $fieldName, $path);
+                        },
+                    ],
+                ],
+                'drawers' => [
+                    'fields' => [
+                        'pattern' => 'grommasdietz/blueprint-areas/blueprints/' . $slug . '/fields/(:any)/(:all?)',
+                        'action'  => function (string $fieldName, string|null $path = null) use ($slug) {
+                            return BlueprintAreas::fieldDrawer($slug, $fieldName, $path);
+                        },
+                    ],
+                ],
                 'views' => [
                     [
                         'pattern' => $areaId,
