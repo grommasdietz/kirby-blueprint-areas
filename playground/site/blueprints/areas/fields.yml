@@ -384,7 +384,7 @@ tabs:
       - width: 1/2
         sections:
           sitePages:
-            type: pagelist
+            type: pages
             headline: Site Pages
             parent: site
             layout: list
