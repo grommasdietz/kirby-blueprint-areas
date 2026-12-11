@@ -81,13 +81,12 @@ $registerAreas = function (): array {
     $areas = [];
     foreach ($registered as $item) {
         $slug = $item['id'];
-        $icon = $item['icon'] ?? 'cog';
         $areaId = BlueprintAreas::menuId($slug);
 
-        $areas[$areaId] = function () use ($areaId, $slug, $icon, $menuEnabled): array {
+        $areas[$areaId] = function () use ($areaId, $slug, $menuEnabled): array {
             return [
                 'label' => BlueprintAreas::title($slug),
-                'icon'  => $icon,
+                'icon'  => BlueprintAreas::icon($slug),
                 // `sudo` in the blueprint, at the top or on fields, protects the area with Kirby Sudo.
                 'sudo'  => BlueprintAreas::sudoDeclaration($slug),
                 'menu'  => function () use ($menuEnabled, $slug): array|bool {

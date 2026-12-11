@@ -1,0 +1,8 @@
+title: Note
+icon: text
+
+fields:
+  text:
+    label: Text
+    type: textarea
+    size: small

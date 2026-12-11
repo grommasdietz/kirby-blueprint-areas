@@ -15,12 +15,14 @@ use Kirby\Toolkit\Str;
 
 trait BlueprintsTrait
 {
-    private static array $titleCache = [];
+    /** @var array<string, array{title: string, icon: string}> */
+    private static array $summaryCache = [];
     /** @var list<string> */
     private static array $registeredAreaIds = [];
     /** @var list<string> */
     private static array $registeredPermissionIds = [];
     private const string PLUGIN_NAME = 'grommasdietz/blueprint-areas';
+    private const string DEFAULT_ICON = 'box';
 
     /**
      * @return array{
@@ -121,7 +123,7 @@ trait BlueprintsTrait
             $items[] = [
                 'id'    => $name,
                 'title' => $blueprint->title(),
-                'icon'  => static::resolveIcon($name, $bp, $blueprint),
+                'icon'  => static::resolveIcon($bp, $blueprint, $model),
                 'info'  => $bp['info'] ?? null,
             ];
         }
@@ -144,7 +146,7 @@ trait BlueprintsTrait
             $items[] = [
                 'id'    => $name,
                 'title' => static::titleFromRawBlueprint($name, $bp),
-                'icon'  => static::resolveIcon($name, $bp),
+                'icon'  => static::resolveIcon($bp),
             ];
         }
 
@@ -203,28 +205,78 @@ trait BlueprintsTrait
         );
     }
 
+    /**
+     * The area's menu label and view title
+     */
     public static function title(string $name): string
     {
-        if (isset(static::$titleCache[$name])) {
-            return static::$titleCache[$name];
+        return static::summary($name)['title'];
+    }
+
+    /**
+     * The area's menu icon: the blueprint's `icon`, including one it
+     * extends, then the icon of the blueprint of the page or other model
+     * the area edits, then `box`. The site's icon belongs to the site area.
+     */
+    public static function icon(string $name): string
+    {
+        return static::summary($name)['icon'];
+    }
+
+    /**
+     * Resolves the title and icon of an area in the current request. If the
+     * area's model cannot be resolved, e.g. while a queried page is missing,
+     * the blueprint's own values keep the menu working.
+     *
+     * @return array{title: string, icon: string}
+     */
+    private static function summary(string $name): array
+    {
+        if (isset(static::$summaryCache[$name])) {
+            return static::$summaryCache[$name];
         }
 
         $file = static::blueprintFile($name);
         if ($file === null) {
-            $title = Str::ucfirst(str_replace(['-', '_'], ' ', $name));
-            return static::$titleCache[$name] = $title;
+            return static::$summaryCache[$name] = [
+                'title' => Str::ucfirst(str_replace(['-', '_'], ' ', $name)),
+                'icon'  => self::DEFAULT_ICON,
+            ];
         }
 
         $bp = static::readBlueprint($file);
-        $title = static::titleFromBlueprint($name, $bp);
-        return static::$titleCache[$name] = $title;
+        $bp['name'] = $name;
+
+        try {
+            $model = static::modelForArea($name, $bp);
+            $blueprint = static::blueprintForArea($name, $bp, $model);
+
+            return static::$summaryCache[$name] = [
+                'title' => $blueprint->title(),
+                'icon'  => static::resolveIcon($bp, $blueprint, $model),
+            ];
+        } catch (\Throwable) {
+            return static::$summaryCache[$name] = [
+                'title' => static::titleFromRawBlueprint($name, static::extendedProps($bp)),
+                'icon'  => static::resolveIcon($bp),
+            ];
+        }
     }
 
-    private static function titleFromBlueprint(string $name, array $bp): string
+    /**
+     * The blueprint's top-level props, including the ones it extends,
+     * without resolving its model or fields
+     *
+     * @param array<array-key, mixed> $bp
+     * @return array<array-key, mixed>
+     */
+    private static function extendedProps(array $bp): array
     {
-        $model = static::modelForArea($name, $bp);
-        $blueprint = static::blueprintForArea($name, $bp, $model);
-        return $blueprint->title();
+        try {
+            return Blueprint::extend($bp);
+        } catch (\Throwable) {
+            return $bp;
+        }
     }
 
     private static function blueprintsRoot(): string
@@ -396,21 +448,48 @@ trait BlueprintsTrait
         return false;
     }
 
-    private static function resolveIcon(string $name, array $bp, ?Blueprint $blueprint = null): string
-    {
-        if ($blueprint !== null) {
-            $icon = $blueprint->__call('icon');
+    /**
+     * @param array<array-key, mixed> $bp The raw area blueprint
+     */
+    private static function resolveIcon(
+        array $bp,
+        ?Blueprint $blueprint = null,
+        ?ModelWithContent $model = null
+    ): string {
+        $candidates = [
+            $blueprint?->__call('icon'),
+            // Registration runs before the model is resolved, so the
+            // extended props stand in for the normalized blueprint.
+            $blueprint === null ? (static::extendedProps($bp)['icon'] ?? null) : null,
+            static::modelIcon($model),
+        ];
+
+        foreach ($candidates as $icon) {
             if (is_string($icon) === true && $icon !== '') {
                 return $icon;
             }
         }
 
-        if (isset($bp['icon']) === true && is_string($bp['icon']) === true && $bp['icon'] !== '') {
-            return $bp['icon'];
+        return self::DEFAULT_ICON;
+    }
+
+    /**
+     * The icon of the model's own blueprint. The site has none to offer: its
+     * icon stands for the site area in the menu.
+     */
+    private static function modelIcon(?ModelWithContent $model): ?string
+    {
+        if ($model === null || $model instanceof Site) {
+            return null;
         }
 
-        // Safe default
-        return 'cog';
+        try {
+            $icon = $model->blueprint()->__call('icon');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return is_string($icon) && $icon !== '' ? $icon : null;
     }
 
     private static function menuBadgeCount(): bool
@@ -497,7 +576,7 @@ trait BlueprintsTrait
 
         static::$registeredAreaIds = [];
         static::$registeredPermissionIds = [];
-        static::$titleCache = [];
+        static::$summaryCache = [];
     }
 
     /**

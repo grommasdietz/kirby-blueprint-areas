@@ -69,6 +69,10 @@ title:
   de: Einstellungen
 ```
 
+## Menu icon
+
+The menu entry shows the blueprint's `icon`, including one from a blueprint it [extends](https://getkirby.com/docs/guide/blueprints/extending-blueprints). Without one, an area bound to a page by a [query](#query) shows the icon of that page's blueprint. Every other area shows `box`. The site's icon stays with Kirby's site area.
+
 ## Content languages
 
 Area fields read and write the current content language of the resolved model.
@@ -87,7 +91,9 @@ icon: home
 query: site.find("home")
 ```
 
-The area then reads and writes values on the resolved model instead of the site. The query uses Kirby’s query language and must resolve to a `ModelWithContent`, or the Panel view returns an error.
+The area then reads and writes values on the resolved model instead of the site. The query uses Kirby’s query language and must resolve to a `ModelWithContent`, or the Panel view returns an error. The menu entry stays available meanwhile, with the blueprint's own title and icon.
+
+The query selects the model whose content the area edits, the way a page view edits its page. It does not list the model's children like the `parent` of a `pagelist` field. Add such a field to the area for that.
 
 ## Access control
 

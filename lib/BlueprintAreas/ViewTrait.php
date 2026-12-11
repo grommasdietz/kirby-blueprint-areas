@@ -86,7 +86,7 @@ trait ViewTrait
         return [
             'id' => $name,
             'title' => $blueprint->title(),
-            'icon' => static::resolveIcon($name, $bp, $blueprint),
+            'icon' => static::resolveIcon($bp, $blueprint, $model),
             'layout' => $layout,
             'fieldProps' => $fieldProps,
             'fieldSync' => $fieldSync,

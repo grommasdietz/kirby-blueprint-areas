@@ -1,0 +1,9 @@
+Title: Welcome
+
+----
+
+Text: A subpage of Home. The Home area opens it inside the area.
+
+----
+
+Uuid: n0teplaygr0und01

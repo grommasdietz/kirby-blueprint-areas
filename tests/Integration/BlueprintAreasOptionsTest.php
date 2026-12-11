@@ -108,7 +108,7 @@ YAML);
             $this->assertSame(['custom'], $ids);
 
             $view = BlueprintAreas::view('custom');
-            $this->assertSame('cog', $view['icon'] ?? null);
+            $this->assertSame('box', $view['icon'] ?? null);
             $this->assertSame('/areas/custom.yml', $view['meta']['blueprintPath'] ?? null);
             $this->assertStringNotContainsString(sys_get_temp_dir(), (string)($view['meta']['blueprintPath'] ?? ''));
         } finally {
