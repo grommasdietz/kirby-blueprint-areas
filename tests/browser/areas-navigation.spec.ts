@@ -3,7 +3,8 @@ import { URLS } from "./utils/constants";
 import { loginToPanel } from "./utils/panel";
 
 // The playground's Home area sets `open: area` and lists its subpage
-// `home/welcome` in the Notes tab. The Journal area extends the page
+// `home/welcome` in the Notes tab. Its Links tab links to the same page with
+// absolute Panel URLs, as `page.panel.url` returns them. The Journal area extends the page
 // blueprint `pages/journal`, sets `open: drawer` and lists its subpage
 // `journal/first-entry`.
 
@@ -15,6 +16,33 @@ function menuEntry(page: Page, name: string) {
 
 function breadcrumb(page: Page) {
   return page.locator(".k-breadcrumb");
+}
+
+async function openLinks(page: Page) {
+  await loginToPanel(page);
+  await page.goto(`${URLS.PANEL}/home?tab=links`);
+  await expect(page.locator(".k-areas-view")).toBeVisible({
+    timeout: 15_000,
+  });
+  // Lost when the browser loads the Panel again instead of routing
+  await page.evaluate(() => document.body.setAttribute("data-routed", ""));
+}
+
+type PanelWindow = Window & {
+  panel: { dialog: { open: (path: string, options: object) => unknown } };
+};
+
+async function openDialog(page: Page, path: string, query = {}) {
+  await page.evaluate(
+    ([path, query]) =>
+      (window as unknown as PanelWindow).panel.dialog.open(path, { query }),
+    [path, query] as const,
+  );
+  await expect(page.getByRole("dialog")).toBeVisible();
+}
+
+async function submitDialog(page: Page) {
+  await page.getByRole("dialog").locator("button[type=submit]").click();
 }
 
 test.describe("open: area", () => {
@@ -109,6 +137,140 @@ test.describe("open: area", () => {
     await expect(page.locator(".k-page-view")).toBeVisible({
       timeout: 15_000,
     });
+  });
+});
+
+test.describe("links with an absolute URL", () => {
+  for (const [name, selector] of [
+    ["html column", ".k-field-name-notestable .k-html-field-preview a"],
+    ["url column", ".k-field-name-notestable .k-url-field-preview a"],
+    ["button", ".k-field-name-notesbuttons a:has-text('Welcome')"],
+  ]) {
+    test(`opens a subpage from a ${name} inside the area`, async ({ page }) => {
+      await openLinks(page);
+
+      const link = page.locator(selector);
+      await expect(link).toHaveAttribute(
+        "href",
+        /^http.*\/panel\/pages\/home\+welcome$/,
+      );
+      await link.click();
+
+      await expect(page).toHaveURL(/\/panel\/home\/pages\/home\+welcome$/);
+      await expect(page.locator(".k-page-view")).toBeVisible();
+      await expect(page.locator("body")).toHaveAttribute("data-routed", "");
+      await expect(menuEntry(page, "Home")).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/panel\/home\?tab=links$/);
+    });
+  }
+
+  test("opens other pages in their own view", async ({ page }) => {
+    await openLinks(page);
+    await page
+      .locator(".k-field-name-notesbuttons")
+      .getByRole("link", { name: "First entry" })
+      .click();
+
+    await expect(page).toHaveURL(/\/panel\/pages\/journal\+first-entry$/);
+    await expect(menuEntry(page, "Kirby Playground")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  test("opens a new tab at the page's own view", async ({ page, context }) => {
+    await openLinks(page);
+
+    const tab = context.waitForEvent("page");
+    await page
+      .locator(".k-field-name-notestable .k-html-field-preview a")
+      .click({ modifiers: ["ControlOrMeta"] });
+
+    await expect(await tab).toHaveURL(/\/panel\/pages\/home\+welcome$/);
+    await expect(page).toHaveURL(/\/panel\/home\?tab=links$/);
+  });
+
+  test("leaves a click to a field that handles it", async ({ page }) => {
+    await openLinks(page);
+
+    // Like a list field that opens its pages in a drawer
+    await page.locator(".k-field-name-notestable").evaluate((field) => {
+      field.addEventListener(
+        "click",
+        (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          field.setAttribute("data-handled", "");
+        },
+        true,
+      );
+    });
+    await page
+      .locator(".k-field-name-notestable .k-html-field-preview a")
+      .click();
+
+    await expect(page.locator(".k-field-name-notestable")).toHaveAttribute(
+      "data-handled",
+      "",
+    );
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/panel\/home\?tab=links$/);
+  });
+});
+
+test.describe("redirects", () => {
+  test("stay inside the area after creating, renaming and deleting a page", async ({
+    page,
+  }) => {
+    await loginToPanel(page);
+    await page.goto(`${URLS.PANEL}/home?tab=notes`);
+
+    await page
+      .locator(".k-field-name-notes")
+      .getByRole("button", { name: "Add" })
+      .first()
+      .click();
+    await page
+      .getByRole("dialog")
+      .locator("input[name=title]")
+      .fill("Temporary note");
+    await submitDialog(page);
+    await expect(page).toHaveURL(
+      /\/panel\/home\/pages\/home\+temporary-note$/,
+    );
+
+    await openDialog(page, "pages/home+temporary-note/changeTitle", {
+      select: "slug",
+    });
+    await page.getByRole("dialog").locator("input[name=slug]").fill("renamed");
+    await submitDialog(page);
+    await expect(page).toHaveURL(/\/panel\/home\/pages\/home\+renamed$/);
+
+    // The area stands for its page, which is the parent of the deleted one.
+    await openDialog(page, "pages/home+renamed/delete");
+    await submitDialog(page);
+    await expect(page).toHaveURL(/\/panel\/home$/);
+    await expect(page.locator(".k-areas-view")).toBeVisible();
+  });
+
+  test("the back button returns to a page's own view", async ({ page }) => {
+    await loginToPanel(page);
+    await page.goto(`${URLS.PANEL}/pages/home+welcome`);
+    await expect(page.locator(".k-page-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await menuEntry(page, "Home").click();
+    await expect(page.locator(".k-areas-view")).toBeVisible();
+
+    await page.goBack();
+    await expect(page.locator(".k-page-view")).toBeVisible();
+    await expect(page).toHaveURL(/\/panel\/pages\/home\+welcome$/);
   });
 });
 

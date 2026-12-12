@@ -19,3 +19,31 @@ tabs:
         label: Notes
         type: pagelist
         blueprints: note
+  # Links with the absolute Panel URL of a page
+  links:
+    label: Links
+    icon: url
+    fields:
+      notestable:
+        label: Notes
+        type: pagelist
+        blueprints: note
+        layout: table
+        text: false
+        columns:
+          title:
+            label: Title
+            type: html
+            value: "{< page.title.toLink(page.panel.url) >}"
+          view:
+            label: View
+            type: url
+            value: "{{ page.panel.url }}"
+      notesbuttons:
+        label: Buttons
+        type: buttons
+        buttons:
+          - text: Welcome
+            link: "{{ page.find('welcome').panel.url }}"
+          - text: First entry
+            link: "{{ site.find('journal/first-entry').panel.url }}"

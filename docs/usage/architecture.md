@@ -47,7 +47,7 @@ An area with [`open: area` or `open: drawer`](./index.md#opening-pages) adds two
 
 Both are Kirby's own page and file views. Only the breadcrumb, the tab links and the previous and next links point into the area. Content, dialogs, drawers and dropdowns keep the page's own API and Panel routes. A page or file outside the area's page redirects to its own view.
 
-The Panel keeps linking pages to their own views. A small Panel adapter moves navigation into the area while the current view belongs to it. It reads the areas' page scopes once per signed-in user from `GET grommasdietz/blueprint-areas/blueprints`, whose entries carry `link`, `open` and `scope`.
+The Panel keeps linking pages to their own views. A small Panel adapter moves navigation into the area while the current view belongs to it. It covers every URL that the Panel opens, including the redirects of Kirby's dialogs, and links with the absolute URL of a page or file view, which Kirby leaves to the browser. Links that a field handles itself, links with a `target` and clicks with a modifier key stay as they are. It reads the areas' page scopes once per signed-in user from `GET grommasdietz/blueprint-areas/blueprints`, whose entries carry `link`, `open` and `scope`.
 
 Area names are resolved from the discovered YAML-file allowlist. Request parameters cannot be converted directly into arbitrary filesystem paths.
 

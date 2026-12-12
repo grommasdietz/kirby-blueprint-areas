@@ -20,11 +20,25 @@ part of the public API, so check them when updating Kirby.
   `panel.menu.items` locally while the user edits a form.
   - Core references: `src/Panel/State.php`, `panel/src/panel/menu.js`
 - The Panel uses `content.save`, `content.publish`, `content.discard` and `keydown.cmd.s`.
-- `panel.view.load(url, options)`: `panel.view.open()` and `$go()` load every
-  view URL through it. The navigation adapter wraps it to move links to the
-  subpages of an area's page into the area while the current view belongs to
-  that area. It identifies the area by `panel.view.id`.
-  - Core reference: `panel/src/panel/view.js`, `panel/src/panel/feature.js`
+- `panel.open(url, options)`: views, redirects and the back button load every
+  URL through it. The navigation adapter wraps it to move the subpages of an
+  area's page into the area while the current view belongs to that area. It
+  identifies the area by `panel.view.id` and skips the current location, which
+  is what the back button opens.
+  - Core reference: `panel/src/panel/panel.ts`, `panel/src/panel/feature.ts`,
+    `panel/src/panel/app.ts`
+- `panel.act(response)` runs the redirect of a submitted dialog. The adapter
+  replaces a redirect to the area's page with the area.
+  - Core reference: `panel/src/panel/modal.ts`
+- `panel.request(url, options)` sends `panel.view.path` as `X-Panel-Referrer`.
+  Kirby's delete and rename dialogs redirect only if it is the path of the
+  model's own view, so the adapter sends that path from a page or file view
+  inside an area.
+  - Core reference: `src/Panel/Controller/Dialog/PageDeleteDialogController.php`,
+    `src/Panel/Controller/Dialog/PageChangeTitleDialogController.php`
+- `k-link` leaves absolute URLs to the browser. The adapter opens those of page
+  and file views through `panel.view.open()` in blueprint areas.
+  - Core reference: `panel/src/components/Navigation/Link.vue`
 
 ## API routing assumptions
 
@@ -89,8 +103,10 @@ When updating Kirby, verify:
   through `can()` with the current blueprint/role precedence.
 - `src/Content/Lock.php` and `src/Content/Version.php` lock semantics are
   compatible with our `changes`-based drafts.
-- `panel.view.open()` still loads URLs through `panel.view.load()`, and
-  `panel.view.id` is still the ID of the current view's area.
+- `panel.view.open()`, `panel.act()` and the `popstate` listener still load URLs
+  through `panel.open()`, and `panel.view.id` is still the ID of the current
+  view's area.
+- `panel.request()` still lets its options override the referrer.
 - `FieldDialogController` and `FieldDrawerController` still accept a field and
   a path, and `ModelViewController::props()` still carries `tab` and `tabs` with
   their `link`.

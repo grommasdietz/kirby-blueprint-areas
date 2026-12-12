@@ -117,7 +117,22 @@ fields:
 | `area`   | Subpages of the area's page open inside the area                                                                   |
 | `drawer` | Fields that offer drawers open their pages in a drawer. Everything else opens inside the area, as with `area`      |
 
-Inside the area, the area's menu entry stays active and the breadcrumb starts with the area, e.g. `Office / Clients / Acme` at `/panel/office/pages/office+clients+acme`. This applies to every subpage of the area's page and to the files of that page and its subpages, as long as the user navigates from within the area. The links keep pointing to the pages' own views, so a new tab or a shared link opens the page view as usual. The area's page itself keeps its own view, as the area may show only some of its fields.
+Inside the area, the area's menu entry stays active and the breadcrumb starts with the area, e.g. `Office / Clients / Acme` at `/panel/office/pages/office+clients+acme`. This applies to every subpage of the area's page and to the files of that page and its subpages, as long as the user navigates from within the area. Creating, renaming or deleting one of these pages stays in the area as well. The links keep pointing to the pages' own views, so a new tab or a shared link opens the page view as usual. The area's page itself keeps its own view, as the area may show only some of its fields.
+
+Custom links work the same way, for example in the column of a table:
+
+```yml
+fields:
+  clients:
+    type: pagelist
+    layout: table
+    text: false
+    columns:
+      title:
+        label: Client
+        type: html
+        value: "{< page.title.toLink(page.panel.url) >}"
+```
 
 `area` and `drawer` need an area bound to a page. In a site-backed area, every page belongs to the site area, so pages keep opening in their own view. `drawer` still applies to the area's list fields.
 

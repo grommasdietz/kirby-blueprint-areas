@@ -5,7 +5,13 @@
  * the site area. Areas with `open: area` or `open: drawer` also serve these
  * views below their own path, `/{area}/pages/{id}`. While the current view
  * belongs to such an area, this adapter moves navigation to a subpage of
- * the area's page, or to a file of that page or a subpage, into the area.
+ * the area's page, or to a file of that page or a subpage, into the area:
+ *
+ * - links, search results and redirects, as Kirby loads all of them
+ *   through `panel.open()`
+ * - links with an absolute URL, such as `page.panel.url` in a table column,
+ *   which Kirby leaves to the browser
+ * - the redirect after deleting or renaming the page or file of the view
  *
  * The links themselves keep pointing to Kirby's views, so a new tab or a
  * copied link opens the page in its own view, as everywhere in the Panel.
@@ -56,15 +62,32 @@ function panelBase() {
 }
 
 /**
- * Resolves a Panel link like Kirby does: relative paths start at the Panel
+ * Resolves a Panel link like Kirby does: relative paths start at the Panel.
+ * `null` for everything that is no URL of this Panel.
  */
-function toUrl(url, base) {
-  if (url instanceof URL) return new URL(url);
+function panelUrl(url) {
+  if (typeof url !== "string" && url instanceof URL === false) return null;
 
+  const base = panelBase();
   const value = String(url);
-  if (/^https?:\/\//.test(value)) return new URL(value);
+  let target;
 
-  return new URL(value.replace(/^\//, ""), base);
+  try {
+    target = /^https?:\/\//.test(value)
+      ? new URL(value)
+      : new URL(value.replace(/^\//, ""), base);
+  } catch {
+    return null;
+  }
+
+  if (
+    target.origin !== base.origin ||
+    !target.pathname.startsWith(base.pathname)
+  ) {
+    return null;
+  }
+
+  return { base, target, path: target.pathname.slice(base.pathname.length) };
 }
 
 /**
@@ -85,41 +108,133 @@ export function areaPath(path, area) {
   return `${area.link}/pages/${segment}${files}`;
 }
 
-async function rewrite(panel, url) {
-  const area = panel.view?.id;
-  if (!area || url === undefined || url === null) return url;
+/**
+ * The path of the current page or file view outside the area, e.g.
+ * `pages/office+clients+acme` for `office/pages/office+clients+acme`.
+ * `null` for every view that is not a page or file view inside an area.
+ */
+export function nativePath(view) {
+  const path = String(view?.path ?? "").replace(/^\/+/, "");
+  const prefix = `${view?.id}/`;
+  const native = path.startsWith(prefix) ? path.slice(prefix.length) : "";
 
-  const base = panelBase();
-  const target = toUrl(url, base);
-
-  const isPanelUrl =
-    target.origin === base.origin &&
-    target.pathname.startsWith(base.pathname);
-
-  if (!isPanelUrl) return url;
-
-  const path = target.pathname.slice(base.pathname.length);
-  if (!PAGE_PATH.test(path)) return url;
-
-  const scoped = (await scopedAreas(panel)).get(area);
-  const moved = scoped ? areaPath(path, scoped) : null;
-  if (!moved) return url;
-
-  target.pathname = base.pathname + moved;
-  return target;
+  return PAGE_PATH.test(native) ? native : null;
 }
 
-export function installAreaNavigation(panel) {
-  const view = panel?.view;
+/**
+ * Moves the URL of a page or file view into the current area
+ */
+async function intoArea(panel, url) {
+  const link = panelUrl(url);
+  if (!link || !PAGE_PATH.test(link.path)) return url;
 
-  if (!view || view.__gdAreasNavigation || typeof view.load !== "function") {
+  // The back button opens the location the browser already shows.
+  if (link.target.href === window.location.href) return url;
+
+  const area = (await scopedAreas(panel)).get(panel.view?.id);
+  const moved = area ? areaPath(link.path, area) : null;
+  if (!moved) return url;
+
+  link.target.pathname = link.base.pathname + moved;
+  return link.target;
+}
+
+/**
+ * Kirby redirects to the parent after deleting the page or file of a view.
+ * The area stands for its own page, so it takes the place of that page.
+ */
+async function redirectIntoArea(panel, redirect) {
+  const link = panelUrl(redirect);
+  if (!link || !PAGE_PATH.test(link.path)) return redirect;
+
+  const area = (await scopedAreas(panel)).get(panel.view?.id);
+  const scope = area ? `pages/${area.scope.replaceAll("/", "+")}` : null;
+
+  return link.path === scope ? `/${area.link}` : redirect;
+}
+
+/**
+ * Follows links with the absolute URL of a page or file view like Kirby's
+ * own links, which are relative. The browser would reload the Panel at that
+ * URL and leave the area.
+ */
+function followPageLink(panel, event) {
+  const link = event.currentTarget;
+
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    link.isContentEditable ||
+    link.hasAttribute("download") ||
+    (link.target && link.target !== "_self")
+  ) {
     return;
   }
 
-  // `view.open()` and `$go()` load URLs through `view.load()`
-  const load = view.load;
-  view.__gdAreasNavigation = true;
-  view.load = async function (url, options) {
-    return load.call(this, await rewrite(panel, url), options);
+  const inArea =
+    panel.view.component === "k-areas-view" || nativePath(panel.view) !== null;
+
+  if (!inArea || !PAGE_PATH.test(panelUrl(link.href)?.path ?? "")) return;
+
+  event.preventDefault();
+  panel.view.open(link.href);
+}
+
+export function installAreaNavigation(panel) {
+  if (
+    !panel?.view ||
+    panel.__gdAreasNavigation ||
+    typeof panel.open !== "function"
+  ) {
+    return;
+  }
+
+  panel.__gdAreasNavigation = true;
+
+  const { act, open, request } = panel;
+
+  panel.open = async function (url, options) {
+    return open.call(this, await intoArea(panel, url), options);
   };
+
+  if (typeof act === "function") {
+    panel.act = async function (response) {
+      if (!response?.redirect) return act.call(this, response);
+
+      const redirect = await redirectIntoArea(panel, response.redirect);
+      return act.call(this, { ...response, redirect });
+    };
+  }
+
+  // Kirby's dialogs compare the referrer with the page's own view to decide
+  // whether to redirect after deleting or renaming the page or file.
+  if (typeof request === "function") {
+    panel.request = function (url, options) {
+      const referrer = nativePath(panel.view);
+      return request.call(
+        this,
+        url,
+        referrer ? { referrer, ...options } : options,
+      );
+    };
+  }
+
+  const onLinkClick = (event) => followPageLink(panel, event);
+
+  // Table cells stop the click at the link, so it never reaches the document.
+  // Listening on the link itself also lets its own listeners run first, and
+  // leaves the click to a field that handles it, e.g. to open a drawer.
+  document.addEventListener(
+    "click",
+    (event) => {
+      event.target
+        ?.closest?.("a[href]")
+        ?.addEventListener("click", onLinkClick, { once: true });
+    },
+    true,
+  );
 }
