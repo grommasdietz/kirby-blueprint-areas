@@ -67,7 +67,7 @@ run in separate PHP processes. Kirby stores these component registries staticall
 so process isolation prevents fixture definitions from leaking across data-provider
 cases without changing the production plugin lifecycle.
 
-The `open-list-field` fixture replaces Kirby's `pagelist`, `pagepicker` and `buttons` field classes with ones that declare an `open` prop, like a drawer plugin would. Its `pagelist` opens a drawer for `open: drawer`. It also adds a `disclosure` field with a boolean `open` prop of its own. `BlueprintAreasOpenFieldsTest` uses it to cover the area's `open` default, the fields it must not reach and the field drawer routes, in separate processes.
+The `open-list-field` fixture replaces Kirby's `pagelist`, `pagepicker` and `buttons` field classes with ones that declare an `open` prop. It also adds a `disclosure` field with a boolean `open` prop of its own. `BlueprintAreasOpenFieldsTest` uses it to cover the area's `open` default, the fields it must not reach and the field drawer routes, in separate processes.
 
 `RouteActionsTest` refuses static closures as route actions, because Kirby binds every route action to an object.
 
@@ -152,8 +152,8 @@ separate purpose:
 - `buttons` — custom Panel header buttons and blueprint-level access rules
 - `empty` — the intentional empty-area state
 - `fields` — site-backed native fields and core sections
-- `home` — a page-backed area resolved with `query` and an extended tab. It sets `open: area` and lists the subpage `home/welcome`, which uses the `note` page blueprint, to cover page views inside an area
-- `journal` — a page-backed area that only extends the page blueprint `pages/journal`, to cover the title and icon taken from it. It sets `open: drawer` and lists the subpage `journal/first-entry`, which opens inside the area, as Kirby's own `pagelist` field opens no drawers
+- `home` — a page-backed area resolved with `query` and an extended tab. It sets `open: area` and lists the subpage `home/welcome`, which uses the `note` page blueprint, to cover page views inside an area. Its `links` tab links to that page with absolute Panel URLs
+- `journal` — a page-backed area that only extends the page blueprint `pages/journal`, to cover the title and icon taken from it. It lists the subpage `journal/first-entry`, which opens inside the area
 - `translations` — a translated area title plus visibly different seeded content values for English and German.
 
 PHP-only collision, payload and proxy fixtures belong in `tests/.blueprints` or
