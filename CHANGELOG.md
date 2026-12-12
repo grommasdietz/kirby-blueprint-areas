@@ -1,3 +1,9 @@
+## [4.2.1](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.2.0...v4.2.1) (2026-12-12)
+
+### Bug Fixes
+
+* keep custom links and redirects inside the area ([df6fc54](https://github.com/grommasdietz/kirby-blueprint-areas/commit/df6fc54ae0ec348ac3ae56ec47d3fe981df44ed7))
+
 # [4.2.0](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.1.0...v4.2.0) (2026-12-11)
 
 ### Bug Fixes
