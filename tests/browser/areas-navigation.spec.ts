@@ -28,6 +28,10 @@ async function openLinks(page: Page) {
   await page.evaluate(() => document.body.setAttribute("data-routed", ""));
 }
 
+type PreviewWindow = Window & {
+  panel: { view: { open: (url: string) => unknown } };
+};
+
 type PanelWindow = Window & {
   panel: { dialog: { open: (path: string, options: object) => unknown } };
 };
@@ -127,6 +131,61 @@ test.describe("open: area", () => {
       "aria-current",
       "true",
     );
+  });
+
+  test("closes a preview into the area it was opened from", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+
+    await loginToPanel(page);
+    await page.goto(`${URLS.PANEL}/home/pages/home+welcome`);
+    await expect(page.locator(".k-page-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.locator(".k-preview-view-button").click();
+    await expect(page).toHaveURL(/\/panel\/pages\/home\+welcome\/preview\//);
+    await expect(page.locator(".k-preview-view")).toBeVisible();
+
+    const back = page.locator(".k-preview-view-header .k-button").first();
+    await back.click();
+    await expect(page).toHaveURL(/\/panel\/home\/pages\/home\+welcome$/);
+    await expect(menuEntry(page, "Home")).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    // Another page of the area, as the page tree of the preview opens it
+    await page.locator(".k-preview-view-button").click();
+    await expect(page.locator(".k-preview-view")).toBeVisible();
+    await page.evaluate(() =>
+      (window as unknown as PreviewWindow).panel.view.open(
+        "pages/home/preview/form",
+      ),
+    );
+    await expect(page).toHaveURL(/\/panel\/pages\/home\/preview\/form$/);
+    await back.click();
+    await expect(page).toHaveURL(/\/panel\/home$/);
+    await expect(page.locator(".k-areas-view")).toBeVisible();
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("closes a preview from the site area into the site area", async ({
+    page,
+  }) => {
+    await loginToPanel(page);
+    await page.goto(`${URLS.PANEL}/pages/home+welcome`);
+    await expect(page.locator(".k-page-view")).toBeVisible({
+      timeout: 15_000,
+    });
+
+    await page.locator(".k-preview-view-button").click();
+    await expect(page.locator(".k-preview-view")).toBeVisible();
+    await page.locator(".k-preview-view-header .k-button").first().click();
+    await expect(page).toHaveURL(/\/panel\/pages\/home\+welcome$/);
   });
 
   test("sends the area's own page to its page view", async ({ page }) => {

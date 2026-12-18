@@ -15,9 +15,20 @@
  *
  * The links themselves keep pointing to Kirby's views, so a new tab or a
  * copied link opens the page in its own view, as everywhere in the Panel.
+ *
+ * Kirby's preview is a view of its own below `/pages`. A preview opened
+ * from an area returns there when it is closed, also after another page
+ * of the area was chosen in it, see `installPreviewReturn()`.
  */
 const LIST_ENDPOINT = "grommasdietz/blueprint-areas/blueprints";
 const PAGE_PATH = /^pages\/([^/?#]+)((?:\/files\/[^/?#]+)?)\/?$/;
+const PREVIEW_PATH = /^pages\/([^/?#]+)\/preview\/[^/?#]+(?:\/remote)?\/?$/;
+
+/**
+ * The area that the current preview was opened from. The session keeps
+ * it when the preview is loaded again.
+ */
+const PREVIEW_ORIGIN = "grommasdietz$blueprint-areas$preview";
 
 const requests = new WeakMap();
 
@@ -109,6 +120,28 @@ export function areaPath(path, area) {
 }
 
 /**
+ * Whether a page segment such as `home+welcome` is the scope of an area or
+ * a page below it
+ */
+function inScope(segment, area) {
+  const id = decodeURIComponent(segment).replaceAll("+", "/");
+
+  return id === area.scope || id.startsWith(area.scope + "/");
+}
+
+/**
+ * The view of the area for the view of a page: the area itself for its
+ * scope, the page view inside the area for a page below it. `null` for
+ * every other path.
+ */
+function areaView(path, area) {
+  const match = PAGE_PATH.exec(path);
+  if (!match || match[2] !== "" || !inScope(match[1], area)) return null;
+
+  return areaPath(path, area) ?? area.link;
+}
+
+/**
  * The path of the current page or file view outside the area, e.g.
  * `pages/office+clients+acme` for `office/pages/office+clients+acme`.
  * `null` for every view that is not a page or file view inside an area.
@@ -184,7 +217,83 @@ function followPageLink(panel, event) {
   panel.view.open(link.href);
 }
 
+function previewOrigin() {
+  try {
+    return JSON.parse(sessionStorage.getItem(PREVIEW_ORIGIN) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Kirby closes its preview with the page's own view, which belongs to the
+ * site area. A preview opened from an area remembers the area, keeps it
+ * while another page of the area is chosen in the preview, and returns
+ * to the area's view of the page that is shown when it is closed.
+ *
+ * Kirby's `open()`, `reload()` and the page tree of the preview all load
+ * views through `load()`.
+ */
+function installPreviewReturn(panel) {
+  const view = panel.view;
+
+  if (!view || view.__gdAreasPreview || typeof view.load !== "function") {
+    return;
+  }
+
+  view.__gdAreasPreview = true;
+
+  const load = view.load;
+
+  view.load = async function (url, options) {
+    const from = String(panel.view?.path ?? "").replace(/^\/+/, "");
+    const link = panelUrl(url);
+    const fromPreview = PREVIEW_PATH.test(from);
+    const toPreview = link ? PREVIEW_PATH.exec(link.path) : null;
+
+    // a preview that is opened from an area
+    if (toPreview && !fromPreview) {
+      const area = (await scopedAreas(panel)).get(panel.view?.id);
+
+      if (area && inScope(toPreview[1], area)) {
+        sessionStorage.setItem(
+          PREVIEW_ORIGIN,
+          JSON.stringify({ link: area.link, scope: area.scope }),
+        );
+      } else {
+        sessionStorage.removeItem(PREVIEW_ORIGIN);
+      }
+
+      return load.call(this, url, options);
+    }
+
+    if (!fromPreview) return load.call(this, url, options);
+
+    const origin = previewOrigin();
+
+    // another page in the preview, or the same one again
+    if (toPreview) {
+      if (origin && !inScope(toPreview[1], origin)) {
+        sessionStorage.removeItem(PREVIEW_ORIGIN);
+      }
+
+      return load.call(this, url, options);
+    }
+
+    sessionStorage.removeItem(PREVIEW_ORIGIN);
+
+    const moved = origin && link ? areaView(link.path, origin) : null;
+    if (!moved) return load.call(this, url, options);
+
+    // keeps the query, such as the tab
+    link.target.pathname = link.base.pathname + moved;
+    return load.call(this, link.target.toString(), options);
+  };
+}
+
 export function installAreaNavigation(panel) {
+  installPreviewReturn(panel);
+
   if (
     !panel?.view ||
     panel.__gdAreasNavigation ||

@@ -116,7 +116,7 @@ fields:
 | `view` | Pages open in their own view in the site area. The default |
 | `area` | Subpages of the area's page open inside the area           |
 
-Inside the area, the area's menu entry stays active and the breadcrumb starts with the area, e.g. `Office / Clients / Acme` at `/panel/office/pages/office+clients+acme`. This applies to every subpage of the area's page and to the files of that page and its subpages, as long as the user navigates from within the area. Creating, renaming or deleting one of these pages stays in the area as well. The links keep pointing to the pages' own views, so a new tab or a shared link opens the page view as usual. The area's page itself keeps its own view, as the area may show only some of its fields.
+Inside the area, the area's menu entry stays active and the breadcrumb starts with the area, e.g. `Office / Clients / Acme` at `/panel/office/pages/office+clients+acme`. This applies to every subpage of the area's page and to the files of that page and its subpages, as long as the user navigates from within the area. Creating, renaming or deleting one of these pages stays in the area as well. A preview opened from the area closes into it again, also after the page tree of the preview moved to another page of the area. The links keep pointing to the pages' own views, so a new tab or a shared link opens the page view as usual. The area's page itself keeps its own view, as the area may show only some of its fields.
 
 Custom links work the same way, for example in the column of a table:
 
