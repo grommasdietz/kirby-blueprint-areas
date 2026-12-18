@@ -1,3 +1,9 @@
+## [4.2.2](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.2.1...v4.2.2) (2026-12-18)
+
+### Bug Fixes
+
+* close a preview into the area it was opened from ([#101](https://github.com/grommasdietz/kirby-blueprint-areas/issues/101)) ([396b9dc](https://github.com/grommasdietz/kirby-blueprint-areas/commit/396b9dc7e35a4afbeb0fbc9c2377f2e3deb2ca77))
+
 ## [4.2.1](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.2.0...v4.2.1) (2026-12-12)
 
 ### Bug Fixes
