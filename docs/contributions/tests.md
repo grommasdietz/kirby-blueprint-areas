@@ -92,7 +92,6 @@ manual seed, use the canonical Composer command `composer run playground:seed`.
 ```bash
 pnpm run build:check
 pnpm run lint
-pnpm run test:bundle
 pnpm run test:archive
 pnpm run docs:verify
 pnpm run test:archive
