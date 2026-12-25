@@ -116,7 +116,7 @@ test.describe("open: area", () => {
 
   test("areas without open keep Kirby's navigation", async ({ page }) => {
     await loginToPanel(page);
-    await page.goto(`${URLS.PANEL}/fields?tab=sections`);
+    await page.goto(`${URLS.PANEL}/fields?tab=display`);
     await expect(page.locator(".k-areas-view")).toBeVisible({
       timeout: 15_000,
     });

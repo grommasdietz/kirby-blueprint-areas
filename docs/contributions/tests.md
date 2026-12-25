@@ -131,7 +131,7 @@ Browser tests should verify behavior that direct PHP calls cannot prove:
 
 - canonical `{ values: ... }` draft and publish requests
 - publish and discard lifecycle behavior
-- read-only fields, sections and keyboard shortcuts
+- read-only fields, lists and keyboard shortcuts
 - authenticated API status codes and CSRF rejection
 - isolation of the global Panel content adapter from normal Kirby pages
 - custom API-slug compatibility.
@@ -150,7 +150,7 @@ separate purpose:
 
 - `buttons` — custom Panel header buttons and blueprint-level access rules
 - `empty` — the intentional empty-area state
-- `fields` — site-backed native fields and core sections
+- `fields` — site-backed native fields, including lists and stats
 - `home` — a page-backed area resolved with `query` and an extended tab. It sets `open: area` and lists the subpage `home/welcome`, which uses the `note` page blueprint, to cover page views inside an area. Its `links` tab links to that page with absolute Panel URLs
 - `journal` — a page-backed area that only extends the page blueprint `pages/journal`, to cover the title and icon taken from it. It lists the subpage `journal/first-entry`, which opens inside the area
 - `translations` — a translated area title plus visibly different seeded content values for English and German.

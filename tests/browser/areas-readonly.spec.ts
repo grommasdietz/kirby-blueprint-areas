@@ -14,7 +14,7 @@ test.describe("Blueprint Areas read-only UI", () => {
     await loginToPanel(page, PANEL_USERS.readonly);
 
     const pagesSectionResponse = waitForAreaView(page, "fields");
-    await page.goto("/panel/fields?tab=sections");
+    await page.goto("/panel/fields?tab=display");
     const sectionResponse = await pagesSectionResponse;
     expect(sectionResponse.status()).toBe(200);
 

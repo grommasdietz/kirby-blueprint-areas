@@ -18,23 +18,20 @@ tabs:
     label: General
     columns:
       - width: 1/1
-        sections:
-          settings:
-            type: fields
-            fields:
-              settings_headline:
-                label: Headline
-                type: text
-              settings_maintenance:
-                label: Maintenance mode
-                type: toggle
-              settings_cdn:
-                label: CDN base URL
-                type: url
+        fields:
+          settings_headline:
+            label: Headline
+            type: text
+          settings_maintenance:
+            label: Maintenance mode
+            type: toggle
+          settings_cdn:
+            label: CDN base URL
+            type: url
 ```
 
 > [!NOTE]
-> All native Kirby fields and core sections work in area blueprints. Custom sections work when they register a Panel component and expose API routes.
+> All native Kirby fields work in area blueprints, including lists such as `pagelist` and `filelist`. Custom fields work when they register a Panel component. Legacy `sections` still work as well, as Kirby turns them into fields.
 
 Plugins and themes can also supply areas. See [Plugin blueprints](./plugin-blueprints.md) for registration, project overrides and integration limits.
 

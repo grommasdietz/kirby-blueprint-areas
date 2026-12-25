@@ -7,7 +7,7 @@ Kirby Blueprint Areas uses the same blueprint shape as core views. This page exp
 
 ## Kirby 6 layouts
 
-Kirby's blueprint converter accepts native Kirby 5 `sections` layouts and unwraps `type: fields` containers. New layouts can declare `fields` directly. Custom section types need their own Kirby 6 display-field port.
+Declare `fields` directly in new layouts. Kirby's blueprint converter still accepts Kirby 5 `sections` layouts and unwraps `type: fields` containers. Custom section types need their own Kirby 6 display-field port.
 
 Display fields and stored fields share one namespace in each blueprint. Give a pages list a distinct key such as `sitePages` when a relationship field already uses `pages`. Changing a display-field key does not rename stored content.
 
