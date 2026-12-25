@@ -34,13 +34,10 @@ tabs:
     label: Content
     columns:
       - width: 1/1
-        sections:
-          settings:
-            type: fields
-            fields:
-              headline:
-                label: Headline
-                type: text
+        fields:
+          headline:
+            label: Headline
+            type: text
 ```
 
 Each blueprint creates a Panel area. By default, it saves its fields on the site model. Use a [query](docs/usage/index.md#query) to select another model, [`open`](docs/usage/index.md#opening-pages) to keep its subpages inside the area, [access rules](docs/usage/index.md#access-control) to restrict the area and [sudo mode](docs/usage/index.md#sudo-mode) to lock it, or single fields of it, until users confirm it is them.
