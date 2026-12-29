@@ -55,7 +55,7 @@ trait FormsTrait
             foreach (($tab['columns'] ?? []) as $col) {
                 foreach (($col['fields'] ?? []) as $fieldName => $field) {
                     if (is_array($field)) {
-                        $normalizedName = Str::lower((string) $fieldName);
+                        $normalizedName = Str::lower((string)$fieldName);
                         $field['name'] = $normalizedName;
                         $fields[$normalizedName] = $field;
                     }

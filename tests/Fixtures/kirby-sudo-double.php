@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 // Stands in for Kirby Sudo in tests, with the part of its contract Blueprint
 // Areas uses: `Sudo::area()`, `Sudo::active()` and `Sudo::ensure()` with an
@@ -8,12 +8,12 @@ declare(strict_types=1);
 // Load it only in a separate process, as it cannot be unloaded.
 
 namespace GrommasDietz\Sudo\Exception {
-    final class SudoRequiredException extends \Kirby\Exception\Exception
+    use Kirby\Exception\Exception;
+
+    final class SudoRequiredException extends Exception
     {
         protected static string $defaultFallback = 'Confirm it is you to continue.';
-
         protected static int $defaultHttpCode = 423;
-
         protected static string $defaultKey = 'grommasdietz.sudo.required';
     }
 }
@@ -29,18 +29,17 @@ namespace GrommasDietz\Sudo {
 
         /** @var list<string> Strict areas whose unlock the session holds. */
         public static array $scopes = [];
-
         public static bool $unlocked = false;
 
         /** @var list<string|null> */
         public static array $ensured = [];
 
-        public static function area(string $id): ?string
+        public static function area(string $id): string|null
         {
             return self::$modes[$id] ?? null;
         }
 
-        public static function active(?string $area = null): bool
+        public static function active(string|null $area = null): bool
         {
             if ($area !== null && self::area($area) === null) {
                 return true;
@@ -53,7 +52,7 @@ namespace GrommasDietz\Sudo {
             return $area === null || in_array($area, self::$strict, true) === false || in_array($area, self::$scopes, true);
         }
 
-        public static function ensure(?string $area = null): void
+        public static function ensure(string|null $area = null): void
         {
             self::$ensured[] = $area;
 

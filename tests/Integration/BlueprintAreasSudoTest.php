@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -264,7 +264,7 @@ final class BlueprintAreasSudoTest extends TestCase
      * @param array<string, mixed> $view
      * @return array<string, mixed>|null
      */
-    private function layoutField(array $view, string $name): ?array
+    private function layoutField(array $view, string $name): array|null
     {
         foreach ($view['layout']['tabs'] ?? [] as $tab) {
             foreach ($tab['columns'] ?? [] as $column) {
@@ -283,6 +283,6 @@ final class BlueprintAreasSudoTest extends TestCase
         $definitions = $this->kirby->extensions('areas')[$id] ?? [];
         $definition = is_array($definitions) ? ($definitions[0] ?? null) : $definitions;
 
-        return $definition instanceof \Closure ? $definition($this->kirby) : (array) $definition;
+        return $definition instanceof \Closure ? $definition($this->kirby) : (array)$definition;
     }
 }

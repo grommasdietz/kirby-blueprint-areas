@@ -1,17 +1,18 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
 use GrommasDietz\Areas\BlueprintAreas;
+use GrommasDietz\Areas\Tests\TestCase;
 use Kirby\Cms\Permissions;
 use Kirby\Exception\Exception as KirbyException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
+use Kirby\Toolkit\HtmlString;
 use Kirby\Toolkit\I18n;
-use GrommasDietz\Areas\Tests\TestCase;
 
 final class BlueprintAreasTest extends TestCase
 {
@@ -254,10 +255,10 @@ YAML);
                 $english['values']['translatedcontent'] ?? null
             );
             $noteText = $english['fieldProps']['note']['text'] ?? null;
-            $this->assertInstanceOf(\Kirby\Toolkit\HtmlString::class, $noteText);
+            $this->assertInstanceOf(HtmlString::class, $noteText);
             $this->assertStringContainsString(
                 'Switch the content language in the header.',
-                (string) $noteText
+                (string)$noteText
             );
 
             $this->kirby->setCurrentLanguage('de');
@@ -825,5 +826,4 @@ YAML);
             );
         }
     }
-
 }

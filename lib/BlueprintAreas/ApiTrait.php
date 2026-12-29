@@ -241,12 +241,12 @@ trait ApiTrait
             }
 
             if (
-                $decoded === ''
-                || $decoded === '.'
-                || $decoded === '..'
-                || str_contains($decoded, '/')
-                || str_contains($decoded, '\\')
-                || preg_match('/[\x00-\x1F\x7F]/', $decoded) === 1
+                $decoded === '' ||
+                $decoded === '.' ||
+                $decoded === '..' ||
+                str_contains($decoded, '/') ||
+                str_contains($decoded, '\\') ||
+                preg_match('/[\x00-\x1F\x7F]/', $decoded) === 1
             ) {
                 throw new NotFoundException('Invalid field or section API path');
             }

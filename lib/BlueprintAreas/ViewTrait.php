@@ -10,6 +10,7 @@ use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Exception\NotFoundException;
 use Kirby\Form\Field;
+use Kirby\Form\Field\ModelListField;
 use Kirby\Panel\Controller\Dialog\FieldDialogController;
 use Kirby\Panel\Controller\Drawer\FieldDrawerController;
 use Kirby\Panel\Ui\Button\LanguagesButton;
@@ -215,7 +216,7 @@ trait ViewTrait
     public static function fieldDialog(
         string $name,
         string $fieldName,
-        ?string $path = null
+        string|null $path = null
     ): FieldDialogController {
         return new FieldDialogController(
             field: static::fieldForPanelController($name, $fieldName),
@@ -229,7 +230,7 @@ trait ViewTrait
     public static function fieldDrawer(
         string $name,
         string $fieldName,
-        ?string $path = null
+        string|null $path = null
     ): FieldDrawerController {
         return new FieldDrawerController(
             field: static::fieldForPanelController($name, $fieldName),
@@ -272,7 +273,7 @@ trait ViewTrait
     public static function fieldApi(
         string $name,
         string $fieldName,
-        ?string $path,
+        string|null $path,
         KirbyApi $api
     ): mixed {
         $context = static::resolveAreaContext($name, self::AREA_OPERATION_READ);
@@ -297,7 +298,7 @@ trait ViewTrait
             $field
         );
         if (
-            $field instanceof \Kirby\Form\Field\ModelListField &&
+            $field instanceof ModelListField &&
             static::canUpdateModel($context['model']) === false &&
             trim($path ?? '', '/') === '' &&
             is_array($result)
@@ -333,7 +334,7 @@ trait ViewTrait
     public static function sectionApi(
         string $name,
         string $sectionName,
-        ?string $path,
+        string|null $path,
         KirbyApi $api
     ): mixed {
         return static::fieldApi($name, $sectionName, $path, $api);
@@ -427,7 +428,7 @@ trait ViewTrait
 
     private static function resolveButton(
         array|bool|string|null $button,
-        ?string $name,
+        string|null $name,
         ModelWithContent $model,
         string $viewId
     ): array|null {
@@ -563,7 +564,7 @@ trait ViewTrait
         return $button;
     }
 
-    private static function stringFromUser(object $user): ?string
+    private static function stringFromUser(object $user): string|null
     {
         // User::name() returns a Field object in Kirby 5
         if (method_exists($user, 'name')) {
@@ -585,7 +586,7 @@ trait ViewTrait
         return null;
     }
 
-    private static function stringFromValue(mixed $value): ?string
+    private static function stringFromValue(mixed $value): string|null
     {
         if (is_string($value)) {
             return $value;

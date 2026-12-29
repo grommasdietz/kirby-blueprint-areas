@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -13,6 +13,7 @@ final class BlueprintAreasChangesTest extends TestCase
 {
     /** @var array<string, string|null> */
     private array $contentSnapshots = [];
+
     /** @var list<string> */
     private array $fixtureFiles = [];
 

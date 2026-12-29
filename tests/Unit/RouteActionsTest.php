@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Unit;
 
@@ -41,7 +41,7 @@ final class RouteActionsTest extends TestCase
                 continue;
             }
 
-            $source = (string) file_get_contents($file->getPathname());
+            $source = (string)file_get_contents($file->getPathname());
 
             if (preg_match('/[\'"]action[\'"]\s*=>\s*static\s+(?:fn|function)\b/', $source) === 1) {
                 $static[] = substr($file->getPathname(), strlen($root) + 1);

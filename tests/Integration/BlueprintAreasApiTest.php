@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -18,8 +18,10 @@ final class BlueprintAreasApiTest extends TestCase
 
     /** @var array<string, string|null> */
     private array $contentSnapshots = [];
+
     /** @var array<string, mixed> */
     private array $apiBody = [];
+
     /** @var array<string, mixed> */
     private array $apiQuery = [];
 
@@ -60,6 +62,13 @@ final class BlueprintAreasApiTest extends TestCase
         $this->assertContains('fields', array_column($response, 'id'));
     }
 
+    /** @return iterable<string, array{0: string}> */
+    public static function publishAliasProvider(): iterable
+    {
+        yield 'base post' => [''];
+        yield 'publish alias' => ['/publish'];
+    }
+
     #[DataProvider('publishAliasProvider')]
     public function testPublishAliasesPersistCanonicalPayload(string $suffix): void
     {
@@ -69,10 +78,9 @@ final class BlueprintAreasApiTest extends TestCase
     }
 
     /** @return iterable<string, array{0: string}> */
-    public static function publishAliasProvider(): iterable
+    public static function draftAliasProvider(): iterable
     {
-        yield 'base post' => [''];
-        yield 'publish alias' => ['/publish'];
+        yield 'save alias' => ['/save'];
     }
 
     #[DataProvider('draftAliasProvider')]
@@ -93,9 +101,9 @@ final class BlueprintAreasApiTest extends TestCase
     }
 
     /** @return iterable<string, array{0: string}> */
-    public static function draftAliasProvider(): iterable
+    public static function discardAliasProvider(): iterable
     {
-        yield 'save alias' => ['/save'];
+        yield 'discard alias' => ['/discard'];
     }
 
     #[DataProvider('discardAliasProvider')]
@@ -109,10 +117,15 @@ final class BlueprintAreasApiTest extends TestCase
         $this->assertFalse($this->kirby->site()->version('changes')->exists($language));
     }
 
-    /** @return iterable<string, array{0: string}> */
-    public static function discardAliasProvider(): iterable
+    /** @return iterable<string, array{0: string, 1: string}> */
+    public static function knownWrongMethodProvider(): iterable
     {
-        yield 'discard alias' => ['/discard'];
+        yield 'list post' => [self::API_ROOT . '/blueprints', 'POST'];
+        yield 'area put' => [self::API_ROOT . '/blueprints/fields', 'PUT'];
+        yield 'save get' => [self::API_ROOT . '/blueprints/fields/save', 'GET'];
+        yield 'publish delete' => [self::API_ROOT . '/blueprints/fields/publish', 'DELETE'];
+        yield 'discard patch' => [self::API_ROOT . '/blueprints/fields/discard', 'PATCH'];
+        yield 'changes summary post' => [self::API_ROOT . '/changes', 'POST'];
     }
 
     #[DataProvider('knownWrongMethodProvider')]
@@ -126,15 +139,12 @@ final class BlueprintAreasApiTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{0: string, 1: string}> */
-    public static function knownWrongMethodProvider(): iterable
+    /** @return iterable<string, array{0: string}> */
+    public static function unknownResourceProvider(): iterable
     {
-        yield 'list post' => [self::API_ROOT . '/blueprints', 'POST'];
-        yield 'area put' => [self::API_ROOT . '/blueprints/fields', 'PUT'];
-        yield 'save get' => [self::API_ROOT . '/blueprints/fields/save', 'GET'];
-        yield 'publish delete' => [self::API_ROOT . '/blueprints/fields/publish', 'DELETE'];
-        yield 'discard patch' => [self::API_ROOT . '/blueprints/fields/discard', 'PATCH'];
-        yield 'changes summary post' => [self::API_ROOT . '/changes', 'POST'];
+        yield 'area' => [self::API_ROOT . '/blueprints/missing'];
+        yield 'field' => [self::API_ROOT . '/blueprints/fields/fields/missing/uuid'];
+        yield 'section' => [self::API_ROOT . '/blueprints/fields/sections/missing'];
     }
 
     #[DataProvider('unknownResourceProvider')]
@@ -149,14 +159,6 @@ final class BlueprintAreasApiTest extends TestCase
                 : $exception->getCode();
             $this->assertSame(404, $httpCode);
         }
-    }
-
-    /** @return iterable<string, array{0: string}> */
-    public static function unknownResourceProvider(): iterable
-    {
-        yield 'area' => [self::API_ROOT . '/blueprints/missing'];
-        yield 'field' => [self::API_ROOT . '/blueprints/fields/fields/missing/uuid'];
-        yield 'section' => [self::API_ROOT . '/blueprints/fields/sections/missing'];
     }
 
     public function testMalformedCanonicalPayloadReturns400(): void

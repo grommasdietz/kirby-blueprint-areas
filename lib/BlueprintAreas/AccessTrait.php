@@ -92,7 +92,7 @@ trait AccessTrait
             $level = is_array($props) ? ($props['sudo'] ?? null) : null;
 
             if ($level === true || $level === 'strict') {
-                $fields[Str::lower((string) ($props['name'] ?? $key))] = $level;
+                $fields[Str::lower((string)($props['name'] ?? $key))] = $level;
             }
         }
 
@@ -175,7 +175,7 @@ trait AccessTrait
         return $fieldProps;
     }
 
-    private static function currentUser(): ?User
+    private static function currentUser(): User|null
     {
         return App::instance()->user();
     }
@@ -196,7 +196,7 @@ trait AccessTrait
         return is_array($access) || is_bool($access) ? $access : null;
     }
 
-    private static function accessOverride(array $bp, User $user): ?bool
+    private static function accessOverride(array $bp, User $user): bool|null
     {
         $rules = static::accessRules($bp);
         if ($rules === null || is_bool($rules)) {
@@ -220,7 +220,7 @@ trait AccessTrait
      * for every other Panel area. The deprecated `areas` category still denies
      * until version 5 removes it.
      */
-    private static function roleAreaPermission(User $user, string $areaId): ?bool
+    private static function roleAreaPermission(User $user, string $areaId): bool|null
     {
         $permissions = $user->role()?->permissions();
         if ($permissions === null) {
@@ -262,8 +262,8 @@ trait AccessTrait
 
     private static function canUpdateModel(ModelWithContent $model): bool
     {
-        return static::canReadModel($model)
-            && $model->guards()->isAvailable('update') === true;
+        return static::canReadModel($model) &&
+            $model->guards()->isAvailable('update') === true;
     }
 
     private static function canAccessArea(ModelWithContent $model, array $bp, string $operation): bool

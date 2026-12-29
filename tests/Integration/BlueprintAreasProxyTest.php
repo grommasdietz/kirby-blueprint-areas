@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -60,13 +60,6 @@ YAML,
         parent::tearDown();
     }
 
-    #[DataProvider('invalidProxyPathProvider')]
-    public function testFieldProxyRejectsTraversalAndEncodedSeparators(string $path): void
-    {
-        $this->expectException(NotFoundException::class);
-        BlueprintAreas::fieldApi('proxy-fixture', 'proxy', $path, $this->api('GET'));
-    }
-
     /**
      * @return iterable<string, array{0: string}>
      */
@@ -84,6 +77,13 @@ YAML,
         yield 'nul byte' => ['%00'];
         yield 'empty segment' => ['nested//value'];
         yield 'control character' => ["nested/\x01value"];
+    }
+
+    #[DataProvider('invalidProxyPathProvider')]
+    public function testFieldProxyRejectsTraversalAndEncodedSeparators(string $path): void
+    {
+        $this->expectException(NotFoundException::class);
+        BlueprintAreas::fieldApi('proxy-fixture', 'proxy', $path, $this->api('GET'));
     }
 
     public function testUnknownFieldAndSectionAreNotFound(): void
@@ -105,6 +105,16 @@ YAML,
         BlueprintAreas::fieldApi('proxy-fixture', 'proxy', 'missing', $this->api('GET'));
     }
 
+    /**
+     * @return iterable<string, array{0: string}>
+     */
+    public static function unsupportedMethodProvider(): iterable
+    {
+        yield 'options' => ['OPTIONS'];
+        yield 'trace' => ['TRACE'];
+        yield 'connect' => ['CONNECT'];
+    }
+
     #[DataProvider('unsupportedMethodProvider')]
     public function testUnsupportedProxyMethodsReturnMethodNotAllowed(string $method): void
     {
@@ -115,16 +125,6 @@ YAML,
             $this->assertSame('Unsupported proxy request method: ' . $method, $exception->getMessage());
             $this->assertSame(405, $exception->getHttpCode());
         }
-    }
-
-    /**
-     * @return iterable<string, array{0: string}>
-     */
-    public static function unsupportedMethodProvider(): iterable
-    {
-        yield 'options' => ['OPTIONS'];
-        yield 'trace' => ['TRACE'];
-        yield 'connect' => ['CONNECT'];
     }
 
     public function testKnownRouteWithWrongMethodReturnsMethodNotAllowed(): void

@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -14,6 +14,7 @@ final class BlueprintAreasAuthorizationMatrixTest extends TestCase
 {
     /** @var list<string> */
     private array $fixtures = [];
+
     /** @var list<string> */
     private array $users = [];
 
@@ -31,6 +32,15 @@ final class BlueprintAreasAuthorizationMatrixTest extends TestCase
         }
 
         parent::tearDown();
+    }
+
+    /**
+     * @return iterable<string, array{0: bool, 1: bool, 2: bool}>
+     */
+    public static function rolePrecedenceProvider(): iterable
+    {
+        yield 'specific allow overrides wildcard deny' => [true, false, true];
+        yield 'specific deny overrides wildcard allow' => [false, true, false];
     }
 
     #[DataProvider('rolePrecedenceProvider')]
@@ -72,7 +82,7 @@ YAML);
     /**
      * @return iterable<string, array{0: bool, 1: bool, 2: bool}>
      */
-    public static function rolePrecedenceProvider(): iterable
+    public static function blueprintPrecedenceProvider(): iterable
     {
         yield 'specific allow overrides wildcard deny' => [true, false, true];
         yield 'specific deny overrides wildcard allow' => [false, true, false];
@@ -113,10 +123,12 @@ YAML);
     /**
      * @return iterable<string, array{0: bool, 1: bool, 2: bool}>
      */
-    public static function blueprintPrecedenceProvider(): iterable
+    public static function pageReadPermissionProvider(): iterable
     {
-        yield 'specific allow overrides wildcard deny' => [true, false, true];
-        yield 'specific deny overrides wildcard allow' => [false, true, false];
+        yield 'both allowed' => [true, true, true];
+        yield 'access denied' => [false, true, false];
+        yield 'read denied' => [true, false, false];
+        yield 'both denied' => [false, false, false];
     }
 
     #[DataProvider('pageReadPermissionProvider')]
@@ -146,17 +158,6 @@ YAML);
 
         $this->assertSame($expected, BlueprintAreas::canAccess($area));
         $this->assertSame($expected, BlueprintAreas::canAccess($area, true));
-    }
-
-    /**
-     * @return iterable<string, array{0: bool, 1: bool, 2: bool}>
-     */
-    public static function pageReadPermissionProvider(): iterable
-    {
-        yield 'both allowed' => [true, true, true];
-        yield 'access denied' => [false, true, false];
-        yield 'read denied' => [true, false, false];
-        yield 'both denied' => [false, false, false];
     }
 
     public function testSiteBackedAreaRequiresSiteAccess(): void
@@ -267,6 +268,15 @@ YAML);
 
     }
 
+    /**
+     * @return iterable<string, array{0: bool}>
+     */
+    public static function prefixedAccessProvider(): iterable
+    {
+        yield 'allowed' => [true];
+        yield 'denied' => [false];
+    }
+
     #[DataProvider('prefixedAccessProvider')]
     public function testPrefixedAreasUseTheirPanelIdForAccess(bool $allowed): void
     {
@@ -296,15 +306,6 @@ YAML);
         $this->kirby->impersonate($user->id());
 
         $this->assertSame($allowed, BlueprintAreas::canAccess($area));
-    }
-
-    /**
-     * @return iterable<string, array{0: bool}>
-     */
-    public static function prefixedAccessProvider(): iterable
-    {
-        yield 'allowed' => [true];
-        yield 'denied' => [false];
     }
 
     public function testDeprecatedAreasCategoryStillDenies(): void
