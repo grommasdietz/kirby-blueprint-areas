@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -12,6 +12,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class BlueprintAreasPluginBlueprintsTest extends TestCase
 {
+    public static function missingRootProvider(): iterable
+    {
+        yield 'default root without areas folder' => [false];
+        yield 'missing custom root' => [true];
+    }
+
     #[DataProvider('missingRootProvider')]
     public function testPluginAreasDoNotRequireASiteAreasDirectory(bool $customRoot): void
     {
@@ -34,12 +40,6 @@ final class BlueprintAreasPluginBlueprintsTest extends TestCase
         } finally {
             Dir::remove($root);
         }
-    }
-
-    public static function missingRootProvider(): iterable
-    {
-        yield 'default root without areas folder' => [false];
-        yield 'missing custom root' => [true];
     }
 
     public function testCustomRootOverridesPluginsWithoutAddingDefaultSiteAreas(): void
@@ -75,6 +75,12 @@ final class BlueprintAreasPluginBlueprintsTest extends TestCase
         $this->assertArrayNotHasKey('areas_test_php_blueprint_loaded', $GLOBALS);
     }
 
+    public static function pluginOrderProvider(): iterable
+    {
+        yield 'plugin loaded before Blueprint Areas' => ['testPluginsBefore'];
+        yield 'plugin loaded after Blueprint Areas' => ['testPluginsAfter'];
+    }
+
     #[DataProvider('pluginOrderProvider')]
     public function testNativePluginAreasKeepTheirDefaultAccessAcrossBoots(string $order): void
     {
@@ -106,11 +112,5 @@ final class BlueprintAreasPluginBlueprintsTest extends TestCase
             putenv('BLUEPRINT_AREAS_TEST_COMPETING_ID');
             unset(Permissions::$extendedAreas['fields']);
         }
-    }
-
-    public static function pluginOrderProvider(): iterable
-    {
-        yield 'plugin loaded before Blueprint Areas' => ['testPluginsBefore'];
-        yield 'plugin loaded after Blueprint Areas' => ['testPluginsAfter'];
     }
 }

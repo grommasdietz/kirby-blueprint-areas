@@ -1,14 +1,14 @@
 <?php
 
+use GrommasDietz\Areas\BlueprintAreas;
+use GrommasDietz\Areas\Panel\AreaPageFileViewController;
+use GrommasDietz\Areas\Panel\AreaPageViewController;
 use Kirby\Api\Api as KirbyApi;
 use Kirby\Cms\App;
 use Kirby\Cms\Permissions;
 use Kirby\Exception\Exception as KirbyException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Filesystem\F;
-use GrommasDietz\Areas\BlueprintAreas;
-use GrommasDietz\Areas\Panel\AreaPageFileViewController;
-use GrommasDietz\Areas\Panel\AreaPageViewController;
 
 // Ensure plugin classes are available when installed as a zip/submodule (no Composer autoload)
 F::loadClasses([

@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 // Print an isolated Composer manifest that installs one Kirby version for the compatibility suite.
 $version = $argv[1] ?? '';

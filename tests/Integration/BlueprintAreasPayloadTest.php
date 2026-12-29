@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -52,13 +52,6 @@ final class BlueprintAreasPayloadTest extends TestCase
         );
     }
 
-    #[DataProvider('invalidPayloadProvider')]
-    public function testRejectsMalformedPayloads(mixed $payload): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        BlueprintAreas::requestValues($payload);
-    }
-
     /**
      * @return iterable<string, array{0: mixed}>
      */
@@ -71,6 +64,13 @@ final class BlueprintAreasPayloadTest extends TestCase
             'values' => ['text' => 'Value'],
             'csrf' => 'unexpected',
         ]];
+    }
+
+    #[DataProvider('invalidPayloadProvider')]
+    public function testRejectsMalformedPayloads(mixed $payload): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        BlueprintAreas::requestValues($payload);
     }
 
     public function testEmptyCanonicalValuesObjectIsAccepted(): void
@@ -118,6 +118,17 @@ final class BlueprintAreasPayloadTest extends TestCase
         ]);
     }
 
+    /**
+     * @return iterable<string, array{0: mixed, 1: mixed}>
+     */
+    public static function disabledLimitProvider(): iterable
+    {
+        yield 'zero' => [0, 0];
+        yield 'negative' => [-1, -1];
+        yield 'non-integer' => ['2', '64'];
+        yield 'null' => [null, null];
+    }
+
     #[DataProvider('disabledLimitProvider')]
     public function testInvalidOrDisabledPayloadLimitsPreserveCompatibility(mixed $depth, mixed $bytes): void
     {
@@ -136,17 +147,6 @@ final class BlueprintAreasPayloadTest extends TestCase
             'field' => ['deep' => ['nested' => ['value' => str_repeat('x', 128)]]],
         ];
         $this->assertSame($values, BlueprintAreas::requestValues(['values' => $values]));
-    }
-
-    /**
-     * @return iterable<string, array{0: mixed, 1: mixed}>
-     */
-    public static function disabledLimitProvider(): iterable
-    {
-        yield 'zero' => [0, 0];
-        yield 'negative' => [-1, -1];
-        yield 'non-integer' => ['2', '64'];
-        yield 'null' => [null, null];
     }
 
     public function testSaveAndDraftOnlyAcceptKnownSubmittableFields(): void

@@ -2,7 +2,9 @@
 
 namespace Tests\BlueprintAreas;
 
-final class ProxyTestField extends \Kirby\Form\Field\InputField
+use Kirby\Form\Field\InputField;
+
+final class ProxyTestField extends InputField
 {
     protected mixed $value = null;
 

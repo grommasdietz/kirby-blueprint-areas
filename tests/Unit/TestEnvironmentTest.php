@@ -1,14 +1,15 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Unit;
 
-use Kirby\Cms\App;
 use GrommasDietz\Areas\Tests\Support\TestEnvironment;
 use GrommasDietz\Areas\Tests\TestCase;
+use Kirby\Cms\App;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tests\BlueprintAreas\ProxyTestField;
 
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
@@ -54,7 +55,7 @@ final class TestEnvironmentTest extends TestCase
         ]);
 
         $this->assertArrayHasKey('proxytest', $kirby->extensions('fields'));
-        $this->assertSame(\Tests\BlueprintAreas\ProxyTestField::class, $kirby->extension('fields', 'proxytest'));
+        $this->assertSame(ProxyTestField::class, $kirby->extension('fields', 'proxytest'));
     }
 
     public function testRejectsUnsafeFixturePluginNames(): void
@@ -64,5 +65,4 @@ final class TestEnvironmentTest extends TestCase
             'testPluginsAfter' => ['../outside'],
         ]);
     }
-
 }

@@ -1,11 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
 use GrommasDietz\Areas\BlueprintAreas;
 use GrommasDietz\Areas\Tests\TestCase;
+use Kirby\Cms\App;
 use Kirby\Exception\PermissionException;
 use Kirby\Panel\Ui\Drawer;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
@@ -45,7 +46,7 @@ final class BlueprintAreasOpenFieldsTest extends TestCase
     /**
      * @param array<string, mixed> $overrides
      */
-    private function boot(array $overrides = []): \Kirby\Cms\App
+    private function boot(array $overrides = []): App
     {
         return $this->bootKirby([
             'testPluginsAfter' => ['open-list-field'],

@@ -30,7 +30,7 @@ trait ChangesTrait
         ];
     }
 
-    public static function menuBadge(string $name): ?array
+    public static function menuBadge(string $name): array|null
     {
         try {
             $count = static::countChanges($name);
@@ -43,7 +43,7 @@ trait ChangesTrait
             return null;
         }
         return static::menuBadgeCount()
-            ? ['text' => (string) $count, 'theme' => 'notice']
+            ? ['text' => (string)$count, 'theme' => 'notice']
             : ['text' => '', 'theme' => 'orange'];
     }
 
@@ -118,7 +118,7 @@ trait ChangesTrait
         return is_array($content) ? $content : [];
     }
 
-    private static function changesContent(ModelWithContent $model): ?array
+    private static function changesContent(ModelWithContent $model): array|null
     {
         $changes = $model->version('changes');
         $language = static::languageCode();
@@ -190,7 +190,7 @@ trait ChangesTrait
         static::writeChangesContent($changes, $language, $content, true);
     }
 
-    private static function readVersionContent(object $version, ?string $language): array
+    private static function readVersionContent(object $version, string|null $language): array
     {
         $content = $language ? $version->read($language) : $version->read();
         return is_array($content) ? $content : [];
@@ -198,7 +198,7 @@ trait ChangesTrait
 
     private static function writeChangesContent(
         object $changes,
-        ?string $language,
+        string|null $language,
         array $content,
         bool $hasChanges
     ): void {

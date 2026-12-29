@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Integration;
 
@@ -28,13 +28,13 @@ final class BlueprintAreasOptionsTest extends TestCase
     public function testMenuBadgeCountOption(): void
     {
         $kirby = $this->bootKirby([
-          'options' => [
-            'grommasdietz.blueprint-areas' => [
-              'panel' => [
-                'badgeCount' => true,
-              ],
+            'options' => [
+                'grommasdietz.blueprint-areas' => [
+                    'panel' => [
+                        'badgeCount' => true,
+                    ],
+                ],
             ],
-          ],
         ]);
         $kirby->impersonate('kirby');
 
@@ -47,13 +47,13 @@ final class BlueprintAreasOptionsTest extends TestCase
     {
         // With badgeCount enabled
         $kirby = $this->bootKirby([
-          'options' => [
-            'grommasdietz.blueprint-areas' => [
-              'panel' => [
-                'badgeCount' => true,
-              ],
+            'options' => [
+                'grommasdietz.blueprint-areas' => [
+                    'panel' => [
+                        'badgeCount' => true,
+                    ],
+                ],
             ],
-          ],
         ]);
         $kirby->impersonate('kirby');
 
@@ -94,11 +94,11 @@ YAML);
 
         try {
             $kirby = $this->bootKirby([
-              'options' => [
-                'grommasdietz.blueprint-areas' => [
-                  'blueprints.root' => $root,
+                'options' => [
+                    'grommasdietz.blueprint-areas' => [
+                        'blueprints.root' => $root,
+                    ],
                 ],
-              ],
             ]);
             $kirby->impersonate('kirby');
 

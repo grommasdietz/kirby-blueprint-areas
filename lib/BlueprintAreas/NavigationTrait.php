@@ -78,7 +78,7 @@ trait NavigationTrait
      * is a page and the area opens pages in `area` or `drawer` mode. A
      * site-backed area has none, as every page already belongs to the site.
      */
-    private static function pageScope(ModelWithContent $model, Blueprint $blueprint): ?Page
+    private static function pageScope(ModelWithContent $model, Blueprint $blueprint): Page|null
     {
         if (static::openMode($blueprint) === self::OPEN_VIEW || $model instanceof Page === false) {
             return null;

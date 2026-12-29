@@ -2,8 +2,8 @@
 
 namespace GrommasDietz\Areas\BlueprintAreas;
 
-use Kirby\Cms\App;
 use Kirby\Blueprint\Blueprint;
+use Kirby\Cms\App;
 use Kirby\Cms\ModelWithContent;
 use Kirby\Cms\Page;
 use Kirby\Cms\Permissions;
@@ -17,10 +17,13 @@ trait BlueprintsTrait
 {
     /** @var array<string, array{title: string, icon: string}> */
     private static array $summaryCache = [];
+
     /** @var list<string> */
     private static array $registeredAreaIds = [];
+
     /** @var list<string> */
     private static array $registeredPermissionIds = [];
+
     private const string PLUGIN_NAME = 'grommasdietz/blueprint-areas';
     private const string DEFAULT_ICON = 'box';
 
@@ -345,7 +348,7 @@ trait BlueprintsTrait
         return $files;
     }
 
-    private static function blueprintFile(string $name): ?string
+    private static function blueprintFile(string $name): string|null
     {
         if (!static::isValidAreaName($name)) {
             return null;
@@ -356,12 +359,12 @@ trait BlueprintsTrait
 
     private static function isValidAreaName(string $name): bool
     {
-        return $name !== ''
-            && $name !== '.'
-            && $name !== '..'
-            && !str_contains($name, '/')
-            && !str_contains($name, '\\')
-            && !str_contains($name, "\0");
+        return $name !== '' &&
+            $name !== '.' &&
+            $name !== '..' &&
+            !str_contains($name, '/') &&
+            !str_contains($name, '\\') &&
+            !str_contains($name, "\0");
     }
 
     /**
@@ -459,8 +462,8 @@ trait BlueprintsTrait
      */
     private static function resolveIcon(
         array $bp,
-        ?Blueprint $blueprint = null,
-        ?ModelWithContent $model = null
+        Blueprint|null $blueprint = null,
+        ModelWithContent|null $model = null
     ): string {
         $candidates = [
             $blueprint?->__call('icon'),
@@ -483,7 +486,7 @@ trait BlueprintsTrait
      * The icon of the model's own blueprint. The site has none to offer: its
      * icon stands for the site area in the menu.
      */
-    private static function modelIcon(?ModelWithContent $model): ?string
+    private static function modelIcon(ModelWithContent|null $model): string|null
     {
         if ($model === null || $model instanceof Site) {
             return null;
@@ -539,7 +542,7 @@ trait BlueprintsTrait
         return $file === $root || str_starts_with($file, $root . '/');
     }
 
-    private static function modelApiPath(ModelWithContent $model): ?string
+    private static function modelApiPath(ModelWithContent $model): string|null
     {
         if ($model instanceof Site) {
             return 'site';
@@ -645,7 +648,7 @@ trait BlueprintsTrait
         return self::PLUGIN_NAME . '.' . $name;
     }
 
-    private static function languageCode(): ?string
+    private static function languageCode(): string|null
     {
         $lang = App::instance()->language();
         return $lang?->code();

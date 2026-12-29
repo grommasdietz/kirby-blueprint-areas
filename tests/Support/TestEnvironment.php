@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\Areas\Tests\Support;
 
@@ -23,9 +23,9 @@ final class TestEnvironment
 
     /**
      * @param array<string,mixed> $overrides Kirby config overrides for edge cases.
-     *        The test-only `testPluginsBefore` and `testPluginsAfter` keys accept
-     *        fixture plugin directory names from tests/Fixtures/plugins.
-     *        `testBlueprints` accepts relative blueprint paths mapped to YAML.
+     *                                       The test-only `testPluginsBefore` and `testPluginsAfter` keys accept
+     *                                       fixture plugin directory names from tests/Fixtures/plugins.
+     *                                       `testBlueprints` accepts relative blueprint paths mapped to YAML.
      */
     public static function boot(array $overrides = []): App
     {
@@ -346,11 +346,11 @@ final class TestEnvironment
             $extension = strtolower(pathinfo($relative, PATHINFO_EXTENSION));
 
             if (
-                $relative === ''
-                || in_array('', $segments, true)
-                || in_array('.', $segments, true)
-                || in_array('..', $segments, true)
-                || !in_array($extension, ['yml', 'yaml'], true)
+                $relative === '' ||
+                in_array('', $segments, true) ||
+                in_array('.', $segments, true) ||
+                in_array('..', $segments, true) ||
+                !in_array($extension, ['yml', 'yaml'], true)
             ) {
                 throw new \InvalidArgumentException('Invalid test blueprint path: ' . $relative);
             }
@@ -362,7 +362,6 @@ final class TestEnvironment
     }
 
     /**
-     * @param mixed $plugins
      * @return list<string>
      */
     private static function testPluginSources(string $testsRoot, mixed $plugins): array
