@@ -44,8 +44,8 @@
   "require-dev": {
     "phpunit/phpunit": "^12.5",
     "vimeo/psalm": "^7.5.0",
-    "friendsofphp/php-cs-fixer": "^3.93",
-    "getkirby/cms": "^6.0.1"
+    "getkirby/cms": "^6.0.1",
+    "getkirby/php-cs": "^0.4"
   },
   "config": {
     "optimize-autoloader": true,
@@ -88,7 +88,7 @@
     ],
     "notices:generate": "pnpm exec kirby-plugin-tools notices",
     "post-update-cmd": "@notices:generate",
-    "update:dev": "@composer update phpunit/phpunit vimeo/psalm friendsofphp/php-cs-fixer getkirby/cms --with-all-dependencies",
+    "update:dev": "@composer update phpunit/phpunit vimeo/psalm getkirby/php-cs getkirby/cms --with-all-dependencies",
     "playground:update": "@composer --working-dir=playground update --with-all-dependencies",
     "test:kirby": [
       "sh tools/kirby-compat.sh 6.0.1",
