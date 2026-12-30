@@ -7,12 +7,14 @@ namespace GrommasDietz\Areas\Tests\Integration;
 use GrommasDietz\Areas\BlueprintAreas;
 use GrommasDietz\Areas\Tests\TestCase;
 use Kirby\Cms\Permissions;
+use Kirby\Data\Data;
 use Kirby\Exception\Exception as KirbyException;
 use Kirby\Exception\InvalidArgumentException;
 use Kirby\Exception\NotFoundException;
 use Kirby\Exception\PermissionException;
 use Kirby\Toolkit\HtmlString;
 use Kirby\Toolkit\I18n;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class BlueprintAreasTest extends TestCase
 {
@@ -297,6 +299,47 @@ YAML);
             $components
         );
         $this->assertStringEndsWith('/preview/form', $view['buttons'][0]['props']['link']);
+    }
+
+    /**
+     * @return array<string, array{array<array-key, bool|string>, list<string>}>
+     */
+    public static function separatedButtons(): array
+    {
+        $preview = 'k-preview-view-button';
+        $open = 'k-open-view-button';
+
+        return [
+            'between buttons' => [['preview', '-', 'open'], [$preview, '-', $open]],
+            'around a missing button' => [
+                ['preview' => true, 'first' => '-', 'status' => false, 'second' => '-', 'open' => true],
+                [$preview, '-', $open],
+            ],
+            'at the ends' => [['-', 'preview', 'open', '-'], [$preview, $open]],
+            'without buttons' => [['first' => '-', 'status' => false, 'second' => '-'], []],
+        ];
+    }
+
+    /**
+     * @param array<array-key, bool|string> $buttons
+     * @param list<string> $expected
+     */
+    #[DataProvider('separatedButtons')]
+    public function testBlueprintButtonsKeepSeparators(array $buttons, array $expected): void
+    {
+        $this->bootKirby([
+            'testBlueprints' => [
+                'areas/groups.yml' => Data::encode([
+                    'title' => 'Groups',
+                    'buttons' => $buttons,
+                ], 'yaml'),
+            ],
+        ])->impersonate('kirby');
+
+        $this->assertSame($expected, array_map(
+            static fn (array|string $button): string => is_array($button) ? $button['component'] : $button,
+            BlueprintAreas::view('groups')['buttons']
+        ));
     }
 
     public function testSavesValuesToSite(): void

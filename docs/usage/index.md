@@ -281,6 +281,7 @@ tabs:
 | `settings`  | Model settings dialog                    |
 | `status`    | Page status (pages only)                 |
 | `versions`  | Version history                          |
+| `-`         | Separator, starts a new group            |
 
 > [!NOTE]
 > When no `buttons` are defined, only the language switcher appears on multi-language sites.

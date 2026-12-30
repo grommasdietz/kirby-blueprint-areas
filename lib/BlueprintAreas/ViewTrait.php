@@ -392,16 +392,31 @@ trait ViewTrait
             }
 
             $resolved = [];
+            $separate = false;
             foreach ($buttons as $key => $button) {
+                // As in Kirby, `-` starts a new group. Buttons can be missing
+                // for a model, so skip a separator that has none on one side.
+                if ($button === '-') {
+                    $separate = $resolved !== [];
+                    continue;
+                }
+
                 $resolvedButton = static::resolveButton(
                     $button,
                     is_string($key) ? $key : null,
                     $model,
                     $viewId
                 );
-                if ($resolvedButton !== null) {
-                    $resolved[] = $resolvedButton;
+                if ($resolvedButton === null) {
+                    continue;
                 }
+
+                if ($separate) {
+                    $resolved[] = '-';
+                    $separate = false;
+                }
+
+                $resolved[] = $resolvedButton;
             }
 
             return $resolved;
