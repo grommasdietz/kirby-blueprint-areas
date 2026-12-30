@@ -1,3 +1,9 @@
+## [4.2.3](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.2.2...v4.2.3) (2026-12-30)
+
+### Bug Fixes
+
+* **panel:** keep separators between view buttons ([#109](https://github.com/grommasdietz/kirby-blueprint-areas/issues/109)) ([31f2bed](https://github.com/grommasdietz/kirby-blueprint-areas/commit/31f2bed37b147a6fef88110353956ff7311cd95b))
+
 ## [4.2.2](https://github.com/grommasdietz/kirby-blueprint-areas/compare/v4.2.1...v4.2.2) (2026-12-18)
 
 ### Bug Fixes
