@@ -3,6 +3,7 @@ icon: add
 
 buttons:
   - preview
+  - '-'
   - open
 
 options:
