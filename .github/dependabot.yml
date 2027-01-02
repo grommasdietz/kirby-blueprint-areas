@@ -4,10 +4,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      time: '04:50'
-      timezone: Europe/Berlin
-      day: monday
+      interval: monthly
     groups:
       node-toolchain:
         applies-to: version-updates
@@ -25,18 +22,11 @@ updates:
     open-pull-requests-limit: 5
     rebase-strategy: auto
   - package-ecosystem: composer
-    directory: /
+    directories:
+      - /
+      - /playground
     schedule:
-      interval: weekly
-      time: '04:50'
-      timezone: Europe/Berlin
-      day: monday
-    commit-message:
-      prefix: chore
-      include: scope
-    cooldown:
-      default-days: 3
-    open-pull-requests-limit: 5
+      interval: monthly
     groups:
       php-dependencies:
         applies-to: version-updates
@@ -46,42 +36,17 @@ updates:
         applies-to: security-updates
         patterns:
           - '*'
-    rebase-strategy: auto
-  - package-ecosystem: composer
-    directory: /playground
-    schedule:
-      interval: weekly
-      time: '04:50'
-      timezone: Europe/Berlin
-      day: monday
     commit-message:
       prefix: chore
       include: scope
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
-    groups:
-      php-dependencies:
-        applies-to: version-updates
-        patterns:
-          - '*'
-      php-dependencies-security:
-        applies-to: security-updates
-        patterns:
-          - '*'
     rebase-strategy: auto
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
-      time: '04:50'
-      timezone: Europe/Berlin
-    commit-message:
-      prefix: ci
-      include: scope
-    cooldown:
-      default-days: 3
-    open-pull-requests-limit: 5
     groups:
       actions:
         applies-to: version-updates
@@ -94,4 +59,10 @@ updates:
         applies-to: security-updates
         patterns:
           - '*'
+    commit-message:
+      prefix: ci
+      include: scope
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
     rebase-strategy: auto
